@@ -28,3 +28,11 @@ rev = "bfd359dc57f61324470fab4396a017d80b793fdf"
 min_crush = "0.9.0"
 capabilities = ["io.print", "sys.args", "sys.exit"]
 yanked = false
+
+[[versions]]
+version = "0.3.1"
+tag = "v0.3.1"
+rev = "1af8fab669d768429ca2c9d1b69d3f58cfabcf2a"
+min_crush = "0.9.0"
+capabilities = ["io.print", "sys.args", "sys.exit"]
+yanked = false
