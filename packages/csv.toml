@@ -1,0 +1,14 @@
+name = "csv"
+repo = "https://github.com/nixpt/csv-crush"
+description = "Pure-Crush RFC 4180 CSV/TSV parser and writer with quoted fields, escaped quotes, and header-to-map records (zero capabilities)."
+license = "MIT OR Apache-2.0"
+category = "parsing"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "974fc99b0da6dd6ac8434a89275ae0c0aef71136"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false

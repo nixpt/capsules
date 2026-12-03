@@ -1,0 +1,14 @@
+name = "config"
+repo = "https://github.com/nixpt/config-crush"
+description = "Pure-Crush layered configuration (zero capabilities): defaults, TOML file, environment, and argument layers with per-key provenance, typed getters, and schema validation."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "20ed186eb4b81653ce023ada6701af62cba3bf0c"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false

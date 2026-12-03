@@ -1,0 +1,14 @@
+name = "crush-devtools"
+repo = "https://github.com/nixpt/crush-devtools"
+description = "Meta-package: Crush development tools (crush-test, snapshot golden-file testing). snapshot needs the fs sandbox."
+license = "MIT OR Apache-2.0"
+category = "testing"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "e7ae07c89ff1d3014fe63f70632a42577c7cdebc"
+min_crush = "0.11.2"
+capabilities = ["fs.exists", "fs.mkdir", "fs.read", "fs.rm", "fs.write", "time.now_ms"]
+yanked = false

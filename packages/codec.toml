@@ -1,0 +1,14 @@
+name = "codec"
+repo = "https://github.com/nixpt/codec-crush"
+description = "Pure-Crush RFC 4648 encoders/decoders (zero capabilities): Hex, Base64, Base64URL, and Base32."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "49fc134c437987d6cce0730764dc6d15095456db"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false

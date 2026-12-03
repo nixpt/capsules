@@ -1,0 +1,14 @@
+name = "crush-essentials"
+repo = "https://github.com/nixpt/crush-essentials"
+description = "Meta-package: the grant-free pure-Crush libraries (bytes codec csv glob graph lexer log schema semver table template toml kaal diff cron config). Depend on this to get all of them."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "406eeefb1246fd8336ec8264c0ec634961119453"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false

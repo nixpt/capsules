@@ -1,0 +1,14 @@
+name = "lexer"
+repo = "https://github.com/nixpt/lexer-crush"
+description = "Pure-Crush linear-time char-cursor, ASCII classifiers, and string-interner toolkit for parsers and DSLs (zero capabilities)."
+license = "MIT OR Apache-2.0"
+category = "parsing"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "582d5c827c2fa25727e1b33853d25ebf4a206905"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false

@@ -1,0 +1,14 @@
+name = "graph"
+repo = "https://github.com/nixpt/graph-crush"
+description = "Pure-Crush directed graph library (zero capabilities): topological sort, cycle detection, BFS reachability, shortest path, Mermaid & DOT export."
+license = "MIT OR Apache-2.0"
+category = "data"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "03c0a29293af2d33ed6f9046892e24f68fa2f789"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false

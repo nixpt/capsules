@@ -1,0 +1,14 @@
+name = "diff"
+repo = "https://github.com/nixpt/diff-crush"
+description = "Line diffs, unified patches, and patch application for Crush."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "068971d8353d22e2d6b5e5961b60d6e706505362"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false

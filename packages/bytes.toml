@@ -1,0 +1,14 @@
+name = "bytes"
+repo = "https://github.com/nixpt/bytes-crush"
+description = "Pure-Crush binary buffer encoder/decoder (zero capabilities): u8/u16/u32/i64 BE & LE, IEEE-754 f64, full UTF-8 encode/decode, and hex."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "9afafd3d10ad4e8a829b4c2ff83f81e497f405fc"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false

@@ -1,0 +1,14 @@
+name = "snapshot"
+repo = "https://github.com/nixpt/snapshot-crush"
+description = "Pure-Crush golden-file (approval) testing: byte-exact comparison, unified diffs on mismatch, explicit approval, and safe snapshot file names. Needs the filesystem sandbox."
+license = "MIT OR Apache-2.0"
+category = "testing"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "a735127d73c1977c4a709ea72b1b5ee4ddfcc519"
+min_crush = "0.11.2"
+capabilities = ["fs.exists", "fs.mkdir", "fs.read", "fs.rm", "fs.write"]
+yanked = false

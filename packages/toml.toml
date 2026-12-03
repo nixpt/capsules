@@ -1,0 +1,14 @@
+name = "toml"
+repo = "https://github.com/nixpt/toml-crush"
+description = "Pure-Crush TOML parser and emitter (zero capabilities): tables, [[array_of_tables]], inline tables, multiline arrays, dotted keys."
+license = "MIT OR Apache-2.0"
+category = "parsing"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "8c5f03c2468fd3173ae0d735fd42edefc21e71d2"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false

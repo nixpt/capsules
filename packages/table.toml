@@ -1,0 +1,14 @@
+name = "table"
+repo = "https://github.com/nixpt/table-crush"
+description = "Pure-Crush terminal formatting (zero capabilities): aligned ASCII/box/Markdown tables, tree printer, and ANSI styling with NO_COLOR support."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "1b73e678f92d7963e0296001bf6169fdcc9780d3"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false

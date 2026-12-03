@@ -1,0 +1,14 @@
+name = "schema"
+repo = "https://github.com/nixpt/schema-crush"
+description = "Pure-Crush declarative schema validator for JSON/TOML maps (zero capabilities): types, ranges, regex, enums, nested objects/arrays, strict mode, defaults, and path-scoped errors."
+license = "MIT OR Apache-2.0"
+category = "data"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "9bc8aaa29f378a904ff9f7a8dc75f9b01108bd24"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false

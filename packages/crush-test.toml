@@ -1,0 +1,14 @@
+name = "crush-test"
+repo = "https://github.com/nixpt/crush-test"
+description = "Pure-Crush testing, property-testing, and benchmarking library with crush-diagnostics NDJSON, TAP v13, and JSON reporters."
+license = "MIT OR Apache-2.0"
+category = "testing"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "1c316c964795644120409b15d979092879c6cb1e"
+min_crush = "0.11.2"
+capabilities = ["time.now_ms"]
+yanked = false
