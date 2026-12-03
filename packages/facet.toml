@@ -1,0 +1,30 @@
+name = "facet"
+repo = "https://github.com/nixpt/facet"
+description = "CLI argument parser and help renderer for Crush programs, written in Crush"
+license = "MIT OR Apache-2.0"
+category = "cli"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.1"
+tag = "v0.1.1"
+rev = "4b9046aafc690b06a837ecdd66f2043b93b8cce8"
+min_crush = "0.9.0"
+capabilities = ["io.print", "sys.args", "sys.exit"]
+yanked = false
+
+[[versions]]
+version = "0.2.0"
+tag = "v0.2.0"
+rev = "c2d679773fe9ff3120602f7008a10aa5f787e825"
+min_crush = "0.9.0"
+capabilities = ["io.print", "sys.args", "sys.exit"]
+yanked = false
+
+[[versions]]
+version = "0.3.0"
+tag = "v0.3.0"
+rev = "bfd359dc57f61324470fab4396a017d80b793fdf"
+min_crush = "0.9.0"
+capabilities = ["io.print", "sys.args", "sys.exit"]
+yanked = false
