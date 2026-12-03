@@ -1,0 +1,14 @@
+name = "sync-watch"
+repo = "https://github.com/nixpt/sync-watch-crush"
+description = "Recent JSONL chat-channel messages as terminal tables, built from registry capsules (kaal, table, log)."
+license = "MIT OR Apache-2.0"
+category = "cli"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "5103ec284385216aa05557318547b668568a2ce5"
+min_crush = "0.11.2"
+capabilities = ["fs.read", "fs.list", "time.now"]
+yanked = false
