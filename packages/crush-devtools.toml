@@ -12,3 +12,11 @@ rev = "e7ae07c89ff1d3014fe63f70632a42577c7cdebc"
 min_crush = "0.11.2"
 capabilities = ["fs.exists", "fs.mkdir", "fs.read", "fs.rm", "fs.write", "time.now_ms"]
 yanked = false
+
+[[versions]]
+version = "0.1.1"
+tag = "v0.1.1"
+rev = "00b44964e7411b44ab732d219aacae549d63534f"
+min_crush = "0.11.2"
+capabilities = ["fs.exists", "fs.mkdir", "fs.read", "fs.rm", "fs.write", "time.now_ms"]
+yanked = false
