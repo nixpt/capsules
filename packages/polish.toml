@@ -5,8 +5,6 @@ license = "MIT OR Apache-2.0"
 category = "cli"
 submitted_by = "nixpt"
 
-# NOTE: polish has no git tag yet. `v0.1.0` must be pushed at the rev below
-# (origin/main, merge of PR #5) before this entry is published.
 [[versions]]
 version = "0.1.0"
 tag = "v0.1.0"
