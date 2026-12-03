@@ -12,3 +12,11 @@ rev = "03a16e88dc9beaea16966f0ed1ebd42eed0b5ec0"
 min_crush = "0.11.2"
 capabilities = []
 yanked = false
+
+[[versions]]
+version = "0.1.1"
+tag = "v0.1.1"
+rev = "77ee58777eb90e67f061884514055b521a7a6a8d"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false
