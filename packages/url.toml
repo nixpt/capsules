@@ -1,0 +1,14 @@
+name = "url"
+repo = "https://github.com/nixpt/url-crush"
+description = "Pure-Crush URL parser/formatter, percent-encoding, query-string codec, and path route matcher (zero capabilities)."
+license = "MIT OR Apache-2.0"
+category = "web"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "0222a5f74c12346aa9f11def655d82fbe312d146"
+min_crush = "0.11.2"
+capabilities = []
+yanked = false
