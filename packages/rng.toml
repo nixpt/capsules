@@ -1,0 +1,14 @@
+name = "rng"
+repo = "https://github.com/nixpt/rng-crush"
+description = "A seeded, portable PRNG (zero capabilities): 32-bit LCG with rejection sampling, ints, floats, chance, choice, shuffle, weighted picks and forks, with the state threaded through a plain map."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "7de8a02526caa72f489bb85fc2af4845e997f779"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false

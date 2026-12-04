@@ -1,0 +1,14 @@
+name = "screen"
+repo = "https://github.com/nixpt/screen-crush"
+description = "Terminal screen control and a frame buffer (zero capabilities): ANSI escapes, a styled cell grid, full and diff rendering, and a plain-text mode for pipes and tests."
+license = "MIT OR Apache-2.0"
+category = "graphics"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "3784c9eff57e54f287f93671a25c4da1648ad73b"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false

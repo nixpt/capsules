@@ -1,0 +1,14 @@
+name = "snake"
+repo = "https://github.com/nixpt/snake-crush"
+description = "A complete snake: walls or wrap, seeded food, growth, speed-up, a food-seeking AI that checks the tail is still reachable after the meal and otherwise follows its tail, and a diff-rendered board (zero capabilities)."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "510b3c05bdb4f380733e708dde373496438cb88f"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
