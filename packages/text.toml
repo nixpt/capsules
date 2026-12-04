@@ -1,0 +1,14 @@
+name = "text"
+repo = "https://github.com/pranix/text-crush"
+description = "Pure-Crush string utilities and regex engine (zero capabilities): split/join/replace/trim/pad/case/wrap/slugify plus a linear-time Thompson NFA regex with groups and alternation."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "pranix"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "0d951c42faf7d4902d00227031d88a298d64a563"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
