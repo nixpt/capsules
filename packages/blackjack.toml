@@ -1,0 +1,14 @@
+name = "blackjack"
+repo = "https://github.com/nixpt/blackjack-crush"
+description = "Pure-Crush Blackjack engine (zero capabilities): cards, a seeded shoe, rules, a round state machine with basic strategy, and a renderer-agnostic view()."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "cfeb0d2a259e2f7e7302670539d1d3fa1a8fadb2"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
