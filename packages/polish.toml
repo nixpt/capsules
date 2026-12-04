@@ -11,4 +11,12 @@ tag = "v0.1.0"
 rev = "2291714c6b1755c4aa3c24368966747a51872926"
 min_crush = "0.9.0"
 capabilities = ["env.get", "fs.exists", "fs.read", "fs.write"]
+yanked = true
+
+[[versions]]
+version = "0.1.1"
+tag = "v0.1.1"
+rev = "24ee3dbc401c6cce395ec823198179056dcffe0a"
+min_crush = "0.13.0"
+capabilities = ["env.get", "fs.exists", "fs.read", "fs.write"]
 yanked = false
