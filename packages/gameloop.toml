@@ -1,0 +1,14 @@
+name = "gameloop"
+repo = "https://github.com/nixpt/gameloop-crush"
+description = "A fixed-timestep game loop with replayable input: a pure scheduler, key maps, scripted input sources and a recording, plus a thin runner (clock, sleep, writes, lines) built on hooks."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "67fe8243d427e7363c95c47ba8285dcebaed13be"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
