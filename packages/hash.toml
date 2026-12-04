@@ -1,0 +1,14 @@
+name = "hash"
+repo = "https://github.com/pranix/hash-crush"
+description = "Pure-Crush SHA-256 and HMAC-SHA256 (zero capabilities): FIPS 180-4 digests and RFC 4231 HMAC, arithmetic-only bit ops, no host capabilities."
+license = "MIT OR Apache-2.0"
+category = "crypto"
+submitted_by = "pranix"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "59e1d9b46667d793527d5d9265c3b46d4a6a05a4"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
