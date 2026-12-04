@@ -1,0 +1,14 @@
+name = "path"
+repo = "https://github.com/nixpt/path-crush"
+description = "Pure-Crush POSIX path manipulation (zero capabilities): join, normalize, dirname, basename, extension/stem, split, components and relative paths. Strings in, strings out."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "8372ea477f6dfe83dc0c26e48adacff181c3b08a"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
