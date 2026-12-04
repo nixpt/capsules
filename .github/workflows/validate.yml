@@ -56,7 +56,7 @@ jobs:
   validate:
     needs: changes
     if: needs.changes.outputs.run == 'true'
-    uses: nixpt/capsules-hub/.github/workflows/validate-registry.yml@ci/validate-setup-crush
+    uses: nixpt/capsules-hub/.github/workflows/validate-registry.yml@main
     with:
       packages_dir: packages
       changed_packages: ${{ needs.changes.outputs.packages }}
