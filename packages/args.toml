@@ -1,0 +1,14 @@
+name = "args"
+repo = "https://github.com/nixpt/args-crush"
+description = "Pure-Crush command-line argument parser (zero capabilities): flags, typed options, positional and variadic arguments, --no-<flag>, typo suggestions, and generated help."
+license = "MIT OR Apache-2.0"
+category = "cli"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.1"
+tag = "v0.1.1"
+rev = "9d9409aac7838f9bdc62d9f789fc76003b2d0de2"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
