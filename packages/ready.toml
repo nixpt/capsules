@@ -1,0 +1,13 @@
+name = "ready"
+repo = "https://github.com/pranix/ready"
+description = "Parse a READY line (READY <repo>#<pr> <sha> gates: ... [caveats: ...]) into JSON; --check validates a line."
+license = "MIT OR Apache-2.0"
+category = "cli"
+submitted_by = "pranix"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "2bedd9073da469327f971d5026e71bf5a224edb2"
+min_crush = "0.13.0"
+capabilities = ["fs.exists", "fs.read"]
