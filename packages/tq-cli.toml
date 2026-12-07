@@ -1,0 +1,14 @@
+name = "tq-cli"
+repo = "https://github.com/pranix/tq"
+description = "Print a value from a TOML file by dotted path: scalars bare, tables as key = value lines, arrays one element per line. Needs fs.exists and fs.read."
+license = "MIT OR Apache-2.0"
+category = "cli"
+submitted_by = "pranix"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "d264fbdc0e7c897e1cd0d78f6362833dd5290489"
+min_crush = "0.13.0"
+capabilities = ["fs.exists", "fs.read"]
+yanked = false
