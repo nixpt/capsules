@@ -1,0 +1,14 @@
+name = "ago"
+repo = "https://github.com/pranix/ago"
+description = "Print a timestamp as a human relative time (epoch seconds or RFC 3339 in, \"3h ago\" out); durations normalize (90m -> 1h30m); --since <iso> is an older-than filter. RFC 3339 parsing via kaal; the clock is the stdlib time.now."
+license = "MIT OR Apache-2.0"
+category = "cli"
+submitted_by = "pranix"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "47ed4082309f06f173e05f524526086b88ff7974"
+min_crush = "0.13.0"
+capabilities = ["time.now"]
+yanked = false
