@@ -1,6 +1,6 @@
 name = "redact"
 repo = "https://github.com/pranix/redact"
-description = "Print a text file to stdout with secret shapes replaced by [REDACTED] (emails, bearer/GitHub/AWS tokens, private-key blocks, assignment values, long hex) — a small Crush CLI on the text-crush regex engine."
+description = "Print a text file to stdout with secret shapes replaced by [REDACTED] (emails, bearer/GitHub/AWS tokens, private-key blocks, assignment values, long hex) -- a small Crush CLI on the text-crush regex engine."
 license = "MIT OR Apache-2.0"
 category = "cli"
 submitted_by = "pranix"
