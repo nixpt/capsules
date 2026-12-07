@@ -11,3 +11,4 @@ tag = "v0.1.0"
 rev = "2bedd9073da469327f971d5026e71bf5a224edb2"
 min_crush = "0.13.0"
 capabilities = ["fs.exists", "fs.read"]
+yanked = false
