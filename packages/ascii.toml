@@ -1,0 +1,14 @@
+name = "ascii"
+repo = "https://github.com/pranix/ascii-crush"
+description = "Zero-capability ASCII art for Crush programs: figlet-style banner text (block and mini fonts), framed boxes, labeled rules, and built-in sprites."
+license = "MIT OR Apache-2.0"
+category = "graphics"
+submitted_by = "pranix"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "8eaaddf9ce4c028aa905c7eaef3d16d3aae0c796"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
