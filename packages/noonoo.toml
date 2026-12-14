@@ -1,0 +1,14 @@
+name = "noonoo"
+repo = "https://github.com/pranix/noonoo-crush"
+description = "Use the noonoo HTML/CSS rendering engine from Crush programs: DOM tree, paint commands, accessibility tree, and SVG, via the noonoo CLI."
+license = "MIT OR Apache-2.0"
+category = "graphics"
+submitted_by = "pranix"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "94ba00581386cc75eb0d0590cf27dfc59be42a04"
+min_crush = "0.13.0"
+capabilities = ["process.exec"]
+yanked = false
