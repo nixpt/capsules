@@ -1,4 +1,3 @@
-# valid registry entry fixture for capsule-lint tests
 name = "capsule-lint"
 repo = "https://github.com/pranix/capsule-lint"
 description = "Mini registry-entry validator written in Crush."
@@ -11,7 +10,7 @@ version = "0.1.0"
 tag = "v0.1.0"
 rev = "c774dcebdb89ee723f5e11275757827a849f90a4"
 min_crush = "0.13.0"
-capabilities = ["fs.exists", "fs.read"]
+capabilities = ["fs.exists", "fs.read", "io.print", "sys.args", "sys.exit"]
 yanked = false
 
 [[versions]]
@@ -19,5 +18,5 @@ version = "0.1.1"
 tag = "v0.1.1"
 rev = "306abbb74a38977fd3923992d162094afc21ea97"
 min_crush = "0.13.0"
-capabilities = ["fs.exists", "fs.read"]
+capabilities = ["fs.exists", "fs.read", "io.print", "sys.args", "sys.exit"]
 yanked = false
