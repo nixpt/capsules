@@ -28,7 +28,7 @@ version = "0.3.0"                   # semver
 tag = "v0.3.0"                      # a tag that exists in the repo
 rev = "<40-char lowercase commit SHA the tag points at>"
 min_crush = "0.9.0"
-capabilities = ["io.print"]         # everything the capsule (and its deps) can touch; [] = zero-capability
+capabilities = ["io.print"]         # everything the capsule (and its deps) touch, ambient io.print/sys.args/sys.exit included; io.read/io.read_line are NOT ambient (see CONTRIBUTING.md); [] = zero-capability
 yanked = false                      # set true (+ yank_reason) to withdraw a version; never delete one
 ```
 
