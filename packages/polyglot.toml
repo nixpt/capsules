@@ -11,4 +11,13 @@ tag = "v0.1.0"
 rev = "82accf335ac7eb1de688bafa78ead6ca432f0df9"
 min_crush = "0.11.2"
 capabilities = ["polyglot.bash", "polyglot.javascript", "polyglot.python"]
+yanked = true
+yank_reason = "binary-planting and module-shadowing issues in its scratch-directory and Python import handling; use 0.1.1"
+
+[[versions]]
+version = "0.1.1"
+tag = "v0.1.1"
+rev = "bb30be091067ba31e1a1c9c5dc2158231597ea69"
+min_crush = "0.11.2"
+capabilities = ["polyglot.bash", "polyglot.javascript", "polyglot.python"]
 yanked = false
