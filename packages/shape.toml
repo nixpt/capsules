@@ -1,0 +1,14 @@
+name = "shape"
+repo = "https://github.com/nixpt/shape-crush"
+description = "Runtime shape helpers for Crush without type_of (zero capabilities): JSON-shape probe, predicates, safe map access, truthiness and 1/0 normalization, text rendering."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "276eb9594d0940da3e04a9a6608e0167a220b3e6"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false

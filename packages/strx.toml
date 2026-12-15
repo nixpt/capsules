@@ -1,0 +1,14 @@
+name = "strx"
+repo = "https://github.com/nixpt/strx-crush"
+description = "UTF-8-safe string primitives for Crush (zero capabilities): char/byte bridge, char-indexed substring, quote/bracket-aware splitting, line splitting."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "c67f47e4ea3f269b591d0bbbcb2acf3b2950da88"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
