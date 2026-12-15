@@ -35,4 +35,13 @@ tag = "v0.3.1"
 rev = "1af8fab669d768429ca2c9d1b69d3f58cfabcf2a"
 min_crush = "0.9.0"
 capabilities = ["io.print", "sys.args", "sys.exit"]
+yanked = true
+yank_reason = "undeclared env.get in src/facet_env.crush; use 0.3.2"
+
+[[versions]]
+version = "0.3.2"
+tag = "v0.3.2"
+rev = "18b21eb136f54ae2d2dafcbdda066c1c3eb215be"
+min_crush = "0.9.0"
+capabilities = ["env.get", "io.print", "sys.args", "sys.exit"]
 yanked = false
