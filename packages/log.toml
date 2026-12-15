@@ -12,3 +12,11 @@ rev = "98d396fef8040ee0531d694936cd4b76fbb2497a"
 min_crush = "0.11.2"
 capabilities = []
 yanked = false
+
+[[versions]]
+version = "0.1.1"
+tag = "v0.1.1"
+rev = "TBD-log"
+min_crush = "0.11.2"
+capabilities = ["io.print"]
+yanked = false

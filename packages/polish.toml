@@ -20,3 +20,11 @@ rev = "24ee3dbc401c6cce395ec823198179056dcffe0a"
 min_crush = "0.13.0"
 capabilities = ["env.get", "fs.exists", "fs.read", "fs.write"]
 yanked = false
+
+[[versions]]
+version = "0.2.1"
+tag = "v0.2.1"
+rev = "TBD-polish"
+min_crush = "0.13.0"
+capabilities = ["env.get", "fs.exists", "fs.read", "fs.write", "io.print", "sys.args", "sys.exit"]
+yanked = false
