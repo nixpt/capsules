@@ -1,6 +1,6 @@
 name = "log"
 repo = "https://github.com/nixpt/log-crush"
-description = "Pure-Crush structured logger (zero capabilities): levels, automatic secret redaction, text / JSON / crush-diagnostics NDJSON output."
+description = "Pure-Crush structured logger (needs only io.print, to write log lines): levels, automatic secret redaction, text / JSON / crush-diagnostics NDJSON output."
 license = "MIT OR Apache-2.0"
 category = "utilities"
 submitted_by = "nixpt"
@@ -16,7 +16,7 @@ yanked = false
 [[versions]]
 version = "0.1.1"
 tag = "v0.1.1"
-rev = "TBD-log"
+rev = "f05848376ec1cda9ee08affa9308de8a5dc3e5ab"
 min_crush = "0.11.2"
 capabilities = ["io.print"]
 yanked = false

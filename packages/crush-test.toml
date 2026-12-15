@@ -24,7 +24,7 @@ yanked = false
 [[versions]]
 version = "0.1.2"
 tag = "v0.1.2"
-rev = "TBD-crush-test"
+rev = "07b1a6b2d4c48e101a92364a380f89805b16b76d"
 min_crush = "0.11.2"
 capabilities = ["io.print", "sys.exit", "time.now_ms"]
 yanked = false

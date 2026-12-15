@@ -16,7 +16,7 @@ yanked = false
 [[versions]]
 version = "0.1.1"
 tag = "v0.1.1"
-rev = "TBD-sync-watch"
+rev = "c6132db114a643ae6525fa7ddd8bb24e2d6be0b3"
 min_crush = "0.11.2"
 capabilities = ["fs.list", "fs.read", "io.print", "sys.args", "time.now"]
 yanked = false

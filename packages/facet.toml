@@ -41,7 +41,7 @@ yank_reason = "undeclared env.get in src/facet_env.crush; use 0.3.2"
 [[versions]]
 version = "0.3.2"
 tag = "v0.3.2"
-rev = "TBD-facet"
+rev = "18b21eb136f54ae2d2dafcbdda066c1c3eb215be"
 min_crush = "0.9.0"
 capabilities = ["env.get", "io.print", "sys.args", "sys.exit"]
 yanked = false
