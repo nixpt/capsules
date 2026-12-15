@@ -1,0 +1,14 @@
+name = "yaml"
+repo = "https://github.com/nixpt/yaml-crush"
+description = "Pure-Crush YAML subset parser and emitter (zero capabilities): block/flow collections, anchors/aliases and merge keys in both contexts, tags, multi-line plain scalars, block scalar indicators, real emitter, multi-document."
+license = "MIT OR Apache-2.0"
+category = "parsing"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.2.0"
+tag = "v0.2.0"
+rev = "ca869b80557231928dc4072b55f332446172a772"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false

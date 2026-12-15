@@ -1,0 +1,14 @@
+name = "mathkit"
+repo = "https://github.com/nixpt/mathkit-crush"
+description = "Pure-Crush math (zero capabilities): number theory, digits, statistics, vectors, matrices, geometry."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "14f798376d68e0df961ac12b8db22052070df84f"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
