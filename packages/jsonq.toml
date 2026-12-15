@@ -1,0 +1,14 @@
+name = "jsonq"
+repo = "https://github.com/nixpt/jsonq-crush"
+description = "jq-style JSON query engine and CLI in pure Crush: paths, pipes, arithmetic, error suppression and alternative, map/has/contains, string interpolation; --raw, --compact and JSONL input."
+license = "MIT OR Apache-2.0"
+category = "cli"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.3.0"
+tag = "v0.3.0"
+rev = "7f60e3e0185e993466d58fc279d4b66567383cda"
+min_crush = "0.13.0"
+capabilities = ["fs.read", "io.print", "io.read_line", "sys.args", "sys.exit"]
+yanked = false
