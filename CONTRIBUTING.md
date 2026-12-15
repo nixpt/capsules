@@ -6,6 +6,16 @@
    `yanked = true` and a `yank_reason`; do not edit or remove a published version.
 4. `capabilities` must match what the capsule actually uses. Validation compares the declared list against
    the capabilities the code needs and rejects both undeclared and unused ones.
+5. List **every** capability the capsule and its dependencies touch, including the ambient ones. Some
+   runtimes grant ambient caps without a flag, but the entry still declares them, so users see the full
+   picture. Only these three are ambient:
+   - `io.print`
+   - `sys.args`
+   - `sys.exit`
+
+   **`io.read` and `io.read_line` are not ambient.** They read the host process's stdin, and an embedding
+   host must be able to withhold them. Declare them wherever they are used; a reviewer treats them like any
+   other host capability.
 
 ## Review gate
 
