@@ -1,0 +1,14 @@
+name = "caison_native"
+repo = "https://github.com/nixpt/caison-native-crush"
+description = "Native CAISON parser in pure Crush (zero capabilities): block/flow collections, semantic keys, confidence, annotations, synthesized values."
+license = "MIT OR Apache-2.0"
+category = "parsing"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "18d0304cf2a3ef743cffb310b052a6d42b36b7c9"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false

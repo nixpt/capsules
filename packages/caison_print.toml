@@ -1,0 +1,14 @@
+name = "caison_print"
+repo = "https://github.com/nixpt/caison-print-crush"
+description = "CAISON printer in pure Crush (zero capabilities): reconstruct CAISON text from the JSON projection produced by caison_native.parse, keeping $confidence, $annotations, $synthesize and semantic-key text; parse(print(parse(x))) == parse(x)."
+license = "MIT OR Apache-2.0"
+category = "parsing"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "23f456c05f370f1b8ab7754db5476bd36ad3502b"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
