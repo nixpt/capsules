@@ -1,0 +1,14 @@
+name = "forth"
+repo = "https://github.com/nixpt/forth-crush"
+description = "A small Forth in pure Crush (zero capabilities): colon definitions, recursion, do/loop and begin loops, variables, constants, and a machine that keeps its dictionary between calls."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "6f9b4c7553962a2aaf683aa54d24c241a9ad68fc"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
