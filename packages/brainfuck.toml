@@ -1,0 +1,14 @@
+name = "brainfuck"
+repo = "https://github.com/nixpt/brainfuck-crush"
+description = "Brainfuck interpreter in pure Crush (zero capabilities): folded ops, matched brackets with line/column errors, a growing 8-bit tape, input, and step limits."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "nixpt"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "e8e2cc28c14bd2a689d4e0c6d250cfad656e3617"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
