@@ -1,4 +1,4 @@
-name = "squeeze"
+name = "squeeze-crush"
 repo = "https://github.com/pranix/squeeze-crush"
 description = "Native squeeze in pure Crush: the cargo-shaped command surface for Crush packages (new, build, run, check, test, clean, add, remove, fmt, lint), orchestrating crush-pkg and crush-run."
 license = "MIT OR Apache-2.0"
