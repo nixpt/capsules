@@ -20,3 +20,19 @@ rev = "306abbb74a38977fd3923992d162094afc21ea97"
 min_crush = "0.13.0"
 capabilities = ["fs.exists", "fs.read", "io.print", "sys.args", "sys.exit"]
 yanked = false
+
+[[versions]]
+version = "0.1.2"
+tag = "v0.1.2"
+rev = "2fe9cc781f243bfaa46e42d159b31ced203f91f1"
+min_crush = "0.13.0"
+capabilities = ["fs.exists", "fs.read", "io.print", "sys.args", "sys.exit"]
+yanked = false
+
+[[versions]]
+version = "0.1.3"
+tag = "v0.1.3"
+rev = "326f84a02b6f5c8e5c32552519972748e1333453"
+min_crush = "0.13.0"
+capabilities = ["fs.exists", "fs.read", "io.print", "sys.args", "sys.exit"]
+yanked = false
