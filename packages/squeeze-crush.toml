@@ -1,0 +1,22 @@
+name = "squeeze-crush"
+repo = "https://github.com/pranix/squeeze-crush"
+description = "Native squeeze in pure Crush: the cargo-shaped command surface for Crush packages (new, build, run, check, test, clean, add, remove, fmt, lint), orchestrating crush-pkg and crush-run."
+license = "MIT OR Apache-2.0"
+category = "cli"
+submitted_by = "pranix"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "0185f470e531511e6933d53bce944870a3cfae1f"
+min_crush = "0.13.0"
+capabilities = ["process.exec", "fs.exists", "fs.is_file", "fs.list", "fs.mkdir", "fs.read", "fs.write", "io.print", "sys.args", "sys.exit"]
+yanked = false
+
+[[versions]]
+version = "0.1.1"
+tag = "v0.1.1"
+rev = "766da3ee5d8773597467f289b8b2806d71c1ce9b"
+min_crush = "0.13.0"
+capabilities = ["process.exec", "fs.exists", "fs.is_file", "fs.list", "fs.mkdir", "fs.read", "fs.write", "io.print", "sys.args", "sys.exit"]
+yanked = false
