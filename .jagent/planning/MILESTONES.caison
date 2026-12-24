@@ -1,0 +1,79 @@
+@caison { version: "1.0" }
+# capsules milestones. Written by arisu (crushers-hub lane) on 2026-12-22 from the git log, tags v0.1.0/v0.1.1,
+# merged PRs #1-#30, the open entry PRs #13/#19/#26/#27/#28/#29 and CONTRIBUTING.md. README keeps the prose.
+
+schema: "milestones/1"
+
+project: {
+  name: "capsules"
+  kind: "repo"
+  lifecycle: "active" @verified { at: "2026-12-22", by: "arisu" }
+  lifecycle_since: "2026-12-03"
+  root: "ceec50adc7404643753699f16a217783de97e371"
+  summary: "The index of Crush capsules: 50 entries in packages/, validated in CI by capsules-hub's reusable workflow. Six entry PRs are open; one rule check in the validator misses io.* and sys.* calls."
+  north_star: "one trustworthy index of Crush capsules: every entry pinned to a tag and commit, with every capability it touches declared and checked against its code"
+  stewards: ["arisu", "karube"]
+  evidence: {
+    default_branch: "main"
+  }
+}
+
+milestones: [
+  {
+    id: "M0"
+    title: "Index launch: entry schema, CONTRIBUTING rules, first entries"
+    status: "done" @verified { at: "2026-12-22", by: "arisu" }
+    done_at: "2026-12-03"
+    done_when: [
+      { claim: "v0.1.0 tagged", check: { kind: "tag", pattern: "v0.1.0" } },
+      { claim: "contribution rules present", check: { kind: "file", path: "CONTRIBUTING.md" } },
+    ]
+  },
+  {
+    id: "M1"
+    title: "Capability honesty: ambient caps declared, io.read/io.read_line not ambient, yanks"
+    status: "done" @verified { at: "2026-12-22", by: "arisu" }
+    depends_on: ["M0"]
+    done_at: "2026-12-15"
+    done_when: [
+      { claim: "ambient-caps fix-forward and yank merged (PR #23)", check: { kind: "merged", pr: "23" } },
+      { claim: "io.read is documented as not ambient (PR #24)", check: { kind: "file", path: "CONTRIBUTING.md", contains: "io.read_line` are not ambient" } },
+    ]
+  },
+  {
+    id: "M2"
+    title: "Per-PR versioning: VERSION, CHANGELOG, merge-bump"
+    status: "done" @verified { at: "2026-12-22", by: "arisu" }
+    depends_on: ["M0"]
+    done_at: "2026-12-21"
+    version: "0.1.1"
+    done_when: [
+      { claim: "v0.1.1 tagged by merge-bump", check: { kind: "tag", pattern: "v0.1.1" } },
+    ]
+  },
+  {
+    id: "M3"
+    title: "Open entry PRs reviewed: redact, noonoo, capsule-deps, squeeze-crush, capsule-lint 0.1.2, brainfuck + forth"
+    status: "active" @verified { at: "2026-12-22", by: "arisu" }
+    depends_on: ["M1"]
+    done_when: [
+      { claim: "redact merged (PR #13)", check: { kind: "merged", pr: "13" } },
+      { claim: "noonoo merged (PR #19)", check: { kind: "merged", pr: "19" } },
+      { claim: "capsule-deps merged (PR #26)", check: { kind: "merged", pr: "26" } },
+      { claim: "squeeze-crush merged (PR #27)", check: { kind: "merged", pr: "27" } },
+      { claim: "capsule-lint 0.1.2 merged (PR #28)", check: { kind: "merged", pr: "28" } },
+      { claim: "brainfuck and forth merged (PR #29)", check: { kind: "merged", pr: "29" } },
+    ]
+    notes: "#13/#26/#28/#29 have perseus's READY. #19 under-declares (io.read_line, sys.args, sys.exit). #27 is to be renamed squeeze-crush: altair keeps 'squeeze' for the Rust tool."
+  },
+  {
+    id: "M4"
+    title: "The validator checks io.* and sys.* calls against declared caps (rule 4)"
+    status: "next" @verified { at: "2026-12-22", by: "arisu" }
+    depends_on: ["M3"]
+    done_when: [
+      "an entry that calls io.read_line or sys.* without declaring it fails validate in CI",
+    ]
+    notes: "Found in the review of #19 (2026-12-21): validate passed an entry missing io.read_line, sys.args and sys.exit. The check lives in capsules-hub's workflow; whether the fix is there or in this repo is still open."
+  },
+]
