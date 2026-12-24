@@ -1,0 +1,14 @@
+name = "cq-cli"
+repo = "https://github.com/pranix/cq-crush"
+description = "Print a value from a CAISON document by dotted path, from a file or stdin, with bracket indexes (the CAISON sibling of tq and jpath): JSON output by default, --raw for plain strings, --lines for one array element per line, --unwrap to strip confidence and annotation metadata. Needs fs.exists and fs.read."
+license = "MIT OR Apache-2.0"
+category = "cli"
+submitted_by = "pranix"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "0499055b4c7625e1fe248b22e5803f10a8338a0a"
+min_crush = "0.13.0"
+capabilities = ["fs.exists", "fs.read", "io.print", "io.read_line", "sys.args", "sys.exit"]
+yanked = false
