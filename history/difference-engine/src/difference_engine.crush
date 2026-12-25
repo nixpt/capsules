@@ -1,0 +1,262 @@
+// difference_engine.crush -- Babbage's Difference Engine in pure Crush (zero capabilities).
+//
+// A polynomial of degree d has a constant d-th difference, so once the engine
+// holds p(x0) and its first d differences it can tabulate p at x0, x0+h,
+// x0+2h, ... by addition alone: each crank adds every difference column into
+// the column to its left. That is all Babbage's engine did, and all this one does.
+//
+//   poly_eval(coeffs, x)                 p(x) by Horner's rule (the check, not the engine)
+//   seed(coeffs, x0, step)               [p(x0), D1, D2, ..., Dd]: the columns set by hand
+//   crank(cols)                          the columns after one turn of the handle
+//   tabulate(coeffs, x0, step, rows)     run with the default options
+//   tabulate_with(coeffs, x0, step, rows, opts)
+//   check(table, coeffs)                 compare each row with poly_eval
+//   format_table(table)                  the printed table, one line per row
+//
+// coeffs are integers, lowest power first: x^2 + x + 41 is [41, 1, 1].
+// Each column is a stack of decimal wheels. Babbage's Difference Engine No. 2
+// carries 31 digits and seven orders of difference; here a column holds
+// `digits` digits (default 18, the most a 64-bit integer allows) and the
+// engine holds `orders` differences (default 7). A value that does not fit
+// on the wheels stops the engine with an overflow error, as the real one
+// would jam rather than print a wrong figure.
+
+fn __has(m, k) {
+    return collections.includes(collections.keys(m), k)
+}
+
+fn __opt(m, k, dflt) {
+    if __has(m, k) {
+        return m[k]
+    }
+    return dflt
+}
+
+fn __pow10(n) {
+    let v = 1
+    let i = 0
+    while i < n {
+        v = v * 10
+        i = i + 1
+    }
+    return v
+}
+
+// The degree of the polynomial: trailing zero coefficients do not count.
+pub fn degree(coeffs) {
+    let d = len(coeffs) - 1
+    while d > 0 && coeffs[d] == 0 {
+        d = d - 1
+    }
+    if d < 0 {
+        return 0
+    }
+    return d
+}
+
+pub fn poly_eval(coeffs, x) {
+    let acc = 0
+    let i = len(coeffs) - 1
+    while i >= 0 {
+        acc = acc * x + coeffs[i]
+        i = i - 1
+    }
+    return acc
+}
+
+// The starting columns: evaluate p at d+1 points and take forward differences,
+// the way Babbage's operators set the wheels before the first crank.
+pub fn seed(coeffs, x0, step) {
+    let d = degree(coeffs)
+    let row = []
+    let k = 0
+    while k <= d {
+        row.push(poly_eval(coeffs, x0 + k * step))
+        k = k + 1
+    }
+    let cols = [row[0]]
+    let level = 1
+    while level <= d {
+        let next = []
+        let j = 0
+        while j < len(row) - 1 {
+            next.push(row[j + 1] - row[j])
+            j = j + 1
+        }
+        row = next
+        cols.push(row[0])
+        level = level + 1
+    }
+    return cols
+}
+
+// One turn of the handle. Column i takes column i+1's value from before the
+// turn, so we add left to right: column i+1 is changed only after column i
+// has read it. (The real engine adds odd and even columns on alternate half
+// turns to the same effect.)
+pub fn crank(cols) {
+    let out = []
+    for v in cols {
+        out.push(v)
+    }
+    let i = 0
+    while i < len(out) - 1 {
+        out[i] = out[i] + out[i + 1]
+        i = i + 1
+    }
+    return out
+}
+
+fn __fits(cols, limit) {
+    let i = 0
+    while i < len(cols) {
+        if cols[i] >= limit || cols[i] <= 0 - limit {
+            return i
+        }
+        i = i + 1
+    }
+    return -1
+}
+
+fn __fail(msg, rows) {
+    return {"ok": false, "error": msg, "rows": rows}
+}
+
+pub fn tabulate(coeffs, x0, step, rows) {
+    return tabulate_with(coeffs, x0, step, rows, {})
+}
+
+// {ok, rows: [{x, value, diffs}], degree, digits} or {ok: false, error, rows}.
+// rows holds every line printed before an error.
+pub fn tabulate_with(coeffs, x0, step, rows, opts) {
+    let digits = __opt(opts, "digits", 18)
+    let orders = __opt(opts, "orders", 7)
+    if len(coeffs) == 0 {
+        return __fail("no coefficients", [])
+    }
+    if digits < 1 || digits > 18 {
+        return __fail("digits must be 1..18 (64-bit wheels)", [])
+    }
+    if rows < 0 {
+        return __fail("rows must not be negative", [])
+    }
+    let d = degree(coeffs)
+    if d > orders {
+        return __fail("degree " + conv.to_str(d) + " needs " + conv.to_str(d) + " orders of difference; the engine has " + conv.to_str(orders), [])
+    }
+    let limit = __pow10(digits)
+    let cols = seed(coeffs, x0, step)
+    let out = []
+    let x = x0
+    let n = 0
+    while n < rows {
+        let bad = __fits(cols, limit)
+        if bad >= 0 {
+            let which = "the table column"
+            if bad > 0 {
+                which = "difference column " + conv.to_str(bad)
+            }
+            return __fail("overflow at x = " + conv.to_str(x) + ": " + which + " needs more than " + conv.to_str(digits) + " digits", out)
+        }
+        let diffs = []
+        let i = 1
+        while i < len(cols) {
+            diffs.push(cols[i])
+            i = i + 1
+        }
+        out.push({"x": x, "value": cols[0], "diffs": diffs})
+        n = n + 1
+        if n < rows {
+            cols = crank(cols)
+            x = x + step
+        }
+    }
+    return {"ok": true, "rows": out, "degree": d, "digits": digits}
+}
+
+// Compare the engine's table with direct evaluation.
+// {ok, checked, mismatches: [{x, engine, direct}]}
+pub fn check(table, coeffs) {
+    let bad = []
+    for r in table["rows"] {
+        let direct = poly_eval(coeffs, r["x"])
+        if direct != r["value"] {
+            bad.push({"x": r["x"], "engine": r["value"], "direct": direct})
+        }
+    }
+    return {"ok": len(bad) == 0, "checked": len(table["rows"]), "mismatches": bad}
+}
+
+// p(x) written out, highest power first: [41, 1, 1] -> "x^2 + x + 41".
+pub fn poly_text(coeffs) {
+    let parts = []
+    let i = degree(coeffs)
+    while i >= 0 {
+        let c = coeffs[i]
+        if c != 0 || (i == 0 && len(parts) == 0) {
+            let mag = c
+            let sign = "+"
+            if c < 0 {
+                mag = 0 - c
+                sign = "-"
+            }
+            let term = conv.to_str(mag)
+            if i >= 1 && mag == 1 {
+                term = ""
+            }
+            if i == 1 {
+                term = term + "x"
+            }
+            if i > 1 {
+                term = term + "x^" + conv.to_str(i)
+            }
+            if len(parts) == 0 {
+                if sign == "-" {
+                    term = "-" + term
+                }
+                parts.push(term)
+            } else {
+                parts.push(sign + " " + term)
+            }
+        }
+        i = i - 1
+    }
+    return str.join(parts, " ")
+}
+
+pub fn format_table(table) {
+    let lines = []
+    let rows = table["rows"]
+    if len(rows) == 0 {
+        return lines
+    }
+    let ndiff = len(rows[0]["diffs"])
+    let w = 6
+    for r in rows {
+        let cells = [r["x"], r["value"]]
+        for v in r["diffs"] {
+            cells.push(v)
+        }
+        for c in cells {
+            if len(conv.to_str(c)) + 1 > w {
+                w = len(conv.to_str(c)) + 1
+            }
+        }
+    }
+    let head = [str.pad_left("x", w, " "), str.pad_left("p(x)", w, " ")]
+    let i = 1
+    while i <= ndiff {
+        head.push(str.pad_left("D" + conv.to_str(i), w, " "))
+        i = i + 1
+    }
+    lines.push(str.join(head, " "))
+    lines.push(str.repeat("-", len(str.join(head, " "))))
+    for r in rows {
+        let cells = [str.pad_left(conv.to_str(r["x"]), w, " "), str.pad_left(conv.to_str(r["value"]), w, " ")]
+        for v in r["diffs"] {
+            cells.push(str.pad_left(conv.to_str(v), w, " "))
+        }
+        lines.push(str.join(cells, " "))
+    }
+    return lines
+}
