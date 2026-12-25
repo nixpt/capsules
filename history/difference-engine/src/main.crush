@@ -1,0 +1,88 @@
+// main.crush -- crank the Difference Engine from the command line.
+//
+//   crush-run run -L src src/main.crush [--poly c0,c1,...] [--from X] [--step H] [--rows N] [--digits D]
+//
+// Defaults: x^2 + x + 41 (the polynomial Babbage cranked for visitors; it is
+// prime for x = 0..39) from x = 0, 40 rows, 18-digit wheels. Coefficients are
+// integers, lowest power first. After the table, every row is checked against
+// direct evaluation; the exit status is 1 if any row disagrees or the wheels
+// overflow. Uses no capabilities beyond the ambient io.print, sys.args, sys.exit.
+import difference_engine { tabulate_with, format_table, check, poly_text, seed }
+
+fn usage() {
+    print("usage: main.crush [--poly c0,c1,...] [--from X] [--step H] [--rows N] [--digits D]")
+    print("  coefficients lowest power first: x^2 + x + 41 is --poly 41,1,1")
+}
+
+fn int_arg(name, s) {
+    let v = conv.to_int(s)
+    if v == null {
+        print("error: " + name + " needs an integer, got '" + s + "'")
+        sys.exit(2)
+    }
+    return v
+}
+
+fn main() {
+    let args = sys.args()
+    let coeffs = [41, 1, 1]
+    let x0 = 0
+    let step = 1
+    let rows = 40
+    let digits = 18
+    let i = 0
+    while i < len(args) {
+        let a = args[i]
+        if a == "--help" || a == "-h" {
+            usage()
+            return
+        }
+        if i + 1 >= len(args) {
+            print("error: " + a + " needs a value")
+            usage()
+            sys.exit(2)
+        }
+        let v = args[i + 1]
+        if a == "--poly" {
+            coeffs = []
+            for part in str.split(v, ",") {
+                coeffs.push(int_arg("--poly", str.trim(part)))
+            }
+        } else if a == "--from" {
+            x0 = int_arg(a, v)
+        } else if a == "--step" {
+            step = int_arg(a, v)
+        } else if a == "--rows" {
+            rows = int_arg(a, v)
+        } else if a == "--digits" {
+            digits = int_arg(a, v)
+        } else {
+            print("error: unknown option " + a)
+            usage()
+            sys.exit(2)
+        }
+        i = i + 2
+    }
+
+    print("Difference Engine: p(x) = " + poly_text(coeffs) + ", x from " + conv.to_str(x0) + " by " + conv.to_str(step))
+    print("set by hand: " + json.stringify(seed(coeffs, x0, step)) + "  (p(x0) and its differences)")
+    print("")
+    let t = tabulate_with(coeffs, x0, step, rows, {"digits": digits})
+    for line in format_table(t) {
+        print(line)
+    }
+    if !t["ok"] {
+        print("")
+        print("engine stopped: " + t["error"])
+        sys.exit(1)
+    }
+    let c = check(t, coeffs)
+    print("")
+    if c["ok"] {
+        print("checked " + conv.to_str(c["checked"]) + " rows against direct evaluation: all agree")
+    } else {
+        print("checked " + conv.to_str(c["checked"]) + " rows: " + conv.to_str(len(c["mismatches"])) + " disagree")
+        print(json.stringify(c["mismatches"]))
+        sys.exit(1)
+    }
+}

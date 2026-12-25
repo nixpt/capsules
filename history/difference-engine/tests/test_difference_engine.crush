@@ -1,0 +1,129 @@
+// test_difference_engine.crush -- unit tests for src/difference_engine.crush
+// run: crush-run run -L src --max-steps unlimited tests/test_difference_engine.crush < /dev/null
+import difference_engine { degree, poly_eval, seed, crank, tabulate, tabulate_with, check, poly_text, format_table }
+
+fn eq(actual, expected, msg) {
+    if actual != expected {
+        throw "FAIL: " + msg + " -- expected " + json.stringify(expected) + ", got " + json.stringify(actual)
+    }
+}
+
+fn values(t) {
+    let out = []
+    for r in t["rows"] {
+        out.push(r["value"])
+    }
+    return out
+}
+
+fn is_prime(n) {
+    if n < 2 {
+        return false
+    }
+    let d = 2
+    while d * d <= n {
+        if n % d == 0 {
+            return false
+        }
+        d = d + 1
+    }
+    return true
+}
+
+fn main() {
+    let euler = [41, 1, 1]
+
+    // direct evaluation and degree
+    eq(poly_eval(euler, 0), 41, "p(0)")
+    eq(poly_eval(euler, 40), 1681, "p(40) = 41^2")
+    eq(poly_eval([0, -1, 0, -2], -3), 57, "negative x and coefficients")
+    eq(degree([5, 0, 3, 0, 0]), 2, "trailing zeros do not count")
+    eq(degree([7]), 0, "constant")
+
+    // the columns set by hand
+    eq(seed(euler, 0, 1), [41, 2, 2], "x^2+x+41 from 0")
+    eq(seed([0, 0, 0, 1], 0, 1), [0, 1, 6, 6], "x^3 from 0")
+    eq(seed([0, 0, 0, 1], 5, 2), [125, 218, 168, 48], "x^3 from 5 by 2: D3 = 3! * 2^3")
+    eq(seed([9], 0, 1), [9], "constant has no differences")
+
+    // one crank reads each column's old right-hand neighbour
+    eq(crank([41, 2, 2]), [43, 4, 2], "first crank")
+    eq(crank([0, 1, 6, 6]), [1, 7, 12, 6], "cubic crank")
+    let before = [1, 2, 3]
+    crank(before)
+    eq(before, [1, 2, 3], "crank does not change its input")
+
+    // the table Babbage cranked for visitors: known first values
+    let t = tabulate(euler, 0, 1, 10)
+    eq(t["ok"], true, "tabulate ok")
+    eq(values(t), [41, 43, 47, 53, 61, 71, 83, 97, 113, 131], "x^2+x+41, x = 0..9")
+    eq(t["rows"][3]["diffs"], [8, 2], "differences at x = 3")
+
+    // forty rows, every one prime, every one equal to direct evaluation
+    let t40 = tabulate(euler, 0, 1, 40)
+    eq(len(t40["rows"]), 40, "40 rows")
+    for r in t40["rows"] {
+        eq(is_prime(r["value"]), true, "p(" + conv.to_str(r["x"]) + ") prime")
+    }
+    eq(check(t40, euler)["ok"], true, "40 rows check")
+    let t41 = tabulate(euler, 0, 1, 41)
+    eq(t41["rows"][40]["value"], 1681, "p(40) by cranking")
+    eq(is_prime(1681), false, "and 1681 is not prime")
+
+    // negative steps, negative x, higher degree, all against direct evaluation
+    let cases = []
+    cases.push([[0, -1, 0, -2], -10, 1, 25])
+    cases.push([[3, -4, 0, 5, -1], 7, -3, 20])
+    cases.push([[1, 1, 1, 1, 1, 1, 1, 1], -5, 1, 15])
+    cases.push([[100], 0, 1, 5])
+    cases.push([[0, 2], 0, 5, 5])
+    for c in cases {
+        let tc = tabulate(c[0], c[1], c[2], c[3])
+        eq(tc["ok"], true, "tabulate " + poly_text(c[0]))
+        eq(len(tc["rows"]), c[3], "row count " + poly_text(c[0]))
+        eq(check(tc, c[0])["ok"], true, "check " + poly_text(c[0]))
+    }
+
+    // check catches a wrong row
+    let bad = tabulate(euler, 0, 1, 3)
+    bad["rows"][1]["value"] = 44
+    let cb = check(bad, euler)
+    eq(cb["ok"], false, "tampered table fails")
+    eq(cb["mismatches"], [{"x": 1, "engine": 44, "direct": 43}], "mismatch named")
+
+    // seven orders fit; eight do not
+    eq(tabulate([0, 0, 0, 0, 0, 0, 0, 1], 0, 1, 4)["ok"], true, "degree 7 fits")
+    let t8 = tabulate([0, 0, 0, 0, 0, 0, 0, 0, 1], 0, 1, 4)
+    eq(t8["ok"], false, "degree 8 refused")
+    eq(t8["error"], "degree 8 needs 8 orders of difference; the engine has 7", "degree 8 error")
+    eq(tabulate_with([0, 0, 0, 0, 0, 0, 0, 0, 1], 0, 1, 4, {"orders": 8})["ok"], true, "more orders if asked")
+
+    // the wheels overflow rather than print a wrong figure
+    let ov = tabulate_with([0, 0, 0, 1], 5, 2, 12, {"digits": 3})
+    eq(ov["ok"], false, "overflow stops the engine")
+    eq(values(ov), [125, 343, 729], "rows before the overflow are kept")
+    eq(ov["error"], "overflow at x = 11: the table column needs more than 3 digits", "overflow error")
+    let ovd = tabulate_with([0, 0, 1], 0, 1, 10, {"digits": 1})
+    eq(ovd["error"], "overflow at x = 4: the table column needs more than 1 digits", "small wheels")
+    eq(values(ovd), [0, 1, 4, 9], "squares up to the wheels")
+    let ovn = tabulate_with([0, -50, 1], 0, 1, 3, {"digits": 1})
+    eq(ovn["error"], "overflow at x = 0: difference column 1 needs more than 1 digits", "difference column overflow")
+    eq(tabulate_with(euler, 0, 1, 3, {"digits": 19})["ok"], false, "19 digits refused")
+
+    // edges
+    eq(tabulate(euler, 0, 1, 0)["rows"], [], "zero rows")
+    eq(tabulate([], 0, 1, 3)["ok"], false, "no coefficients")
+    eq(tabulate(euler, 0, 1, -1)["ok"], false, "negative rows")
+
+    // printing
+    eq(poly_text(euler), "x^2 + x + 41", "poly_text")
+    eq(poly_text([0, -1, 0, -2]), "-2x^3 - x", "poly_text negative")
+    eq(poly_text([-5, 3]), "3x - 5", "poly_text linear")
+    eq(poly_text([0]), "0", "poly_text zero")
+    let lines = format_table(tabulate(euler, 0, 1, 2))
+    eq(lines[0], "     x   p(x)     D1     D2", "header")
+    eq(lines[2], "     0     41      2      2", "first row")
+    eq(len(lines), 4, "header, rule, two rows")
+
+    print("difference_engine: all tests passed")
+}

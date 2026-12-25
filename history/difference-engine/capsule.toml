@@ -1,0 +1,13 @@
+[capsule]
+name        = "difference-engine"
+version     = "0.1.0"
+description = "Babbage's Difference Engine in pure Crush (zero capabilities): seed the differences, crank, print the table, check it against direct evaluation."
+entry       = "src/main.crush"
+language    = "crush"
+category    = "utilities"
+license     = "MIT OR Apache-2.0"
+platforms   = ["linux", "macos"]
+
+[capabilities]
+required = []
+optional = []
