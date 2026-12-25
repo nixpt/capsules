@@ -1,0 +1,98 @@
+// main.crush -- run Ada Lovelace's Note G on the Analytical Engine.
+//
+//   crush-run run -L src src/main.crush [--n 1..4] [--trace] [--as-published] [--deck]
+//
+// Runs Note G for n = 1 .. 4 (default 4), printing each Bernoulli number as an
+// exact fraction, then the table B1..B8 in today's numbering checked against
+// the known values. Exit status 1 if any value disagrees.
+//   --trace         every operation of the last run, as in Ada's table
+//   --as-published  operation 4 as printed in 1843 (V5 / V4): the wrong numbers
+//   --deck          print the card deck and stop
+// Uses no capabilities beyond the ambient io.print, sys.args, sys.exit.
+import analytical_engine { rat_text, rat_parse }
+import note_g { deck, bernoulli, modern_table, known }
+
+fn usage() {
+    print("usage: main.crush [--n 1..4] [--trace] [--as-published] [--deck]")
+}
+
+fn main() {
+    let args = sys.args()
+    let n = 4
+    let tracing = false
+    let published = false
+    let show_deck = false
+    let i = 0
+    while i < len(args) {
+        let a = args[i]
+        if a == "--trace" {
+            tracing = true
+        } else if a == "--as-published" {
+            published = true
+        } else if a == "--deck" {
+            show_deck = true
+        } else if a == "--n" && i + 1 < len(args) {
+            let v = conv.to_int(args[i + 1])
+            if v == null {
+                print("error: --n needs an integer")
+                sys.exit(2)
+            }
+            n = v
+            i = i + 1
+        } else if a == "--help" || a == "-h" {
+            usage()
+            return
+        } else {
+            print("error: unknown option " + a)
+            usage()
+            sys.exit(2)
+        }
+        i = i + 1
+    }
+    if show_deck {
+        print(deck(published))
+        return
+    }
+
+    let what = "Note G (operation 4 corrected: V4 / V5)"
+    if published {
+        what = "Note G as published in 1843 (operation 4: V5 / V4)"
+    }
+    print("Analytical Engine: " + what)
+    let r = bernoulli(n, published, tracing)
+    if !r["ok"] {
+        print("engine stopped: " + r["error"])
+        sys.exit(1)
+    }
+    let k = 0
+    while k < len(r["bs"]) {
+        let run = r["runs"][k]
+        print("  n = " + conv.to_str(run["n"]) + ": Ada's B" + conv.to_str(2 * k + 1) + " = " + rat_text(r["bs"][k]) + "   (" + conv.to_str(run["ops"]) + " operations, " + conv.to_str(run["cards_read"]) + " cards read)")
+        k = k + 1
+    }
+    if tracing {
+        print("")
+        print("trace of n = " + conv.to_str(n) + ":")
+        for line in r["runs"][n - 1]["trace"] {
+            print("  " + line)
+        }
+    }
+    print("")
+    print("today's numbering:")
+    let bad = 0
+    for row in modern_table(r["bs"]) {
+        let want = rat_parse(known(row["k"]))["value"]
+        let mark = "ok"
+        if row["value"] != want {
+            mark = "WRONG, known " + rat_text(want)
+            bad = bad + 1
+        }
+        print("  B" + conv.to_str(row["k"]) + " = " + str.pad_right(rat_text(row["value"]), 8, " ") + str.pad_right(row["source"], 40, " ") + mark)
+    }
+    print("")
+    if bad > 0 {
+        print(conv.to_str(bad) + " values disagree with the known Bernoulli numbers")
+        sys.exit(1)
+    }
+    print("all values agree with the known Bernoulli numbers")
+}
