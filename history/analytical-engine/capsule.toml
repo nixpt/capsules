@@ -1,0 +1,13 @@
+[capsule]
+name        = "analytical-engine"
+version     = "0.1.0"
+description = "A small Analytical Engine in pure Crush (zero capabilities): store, mill and card reader with conditional backward steps, and Ada Lovelace's Note G deck giving exact Bernoulli numbers."
+entry       = "src/main.crush"
+language    = "crush"
+category    = "utilities"
+license     = "MIT OR Apache-2.0"
+platforms   = ["linux", "macos"]
+
+[capabilities]
+required = []
+optional = []

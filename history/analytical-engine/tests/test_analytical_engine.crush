@@ -1,0 +1,129 @@
+// test_analytical_engine.crush -- unit tests for src/analytical_engine.crush and src/note_g.crush
+// run: crush-run run -L src --max-steps unlimited tests/test_analytical_engine.crush < /dev/null
+import analytical_engine { rat, rat_add, rat_sub, rat_mul, rat_div, rat_text, rat_parse, parse_deck, run, run_with, store_of }
+import note_g { deck, bernoulli, modern_table, known }
+
+fn eq(actual, expected, msg) {
+    if actual != expected {
+        throw "FAIL: " + msg + " -- expected " + json.stringify(expected) + ", got " + json.stringify(actual)
+    }
+}
+
+fn texts(bs) {
+    let out = []
+    for b in bs {
+        out.push(rat_text(b))
+    }
+    return out
+}
+
+fn go(text, store) {
+    let d = parse_deck(text)
+    if !d["ok"] {
+        throw "FAIL: deck did not parse: " + d["error"]
+    }
+    return run(d, store_of(store))
+}
+
+fn col(r, k) {
+    return rat_text(r["store"][k])
+}
+
+fn main() {
+    // rationals stay exact and in lowest terms
+    eq(rat(6, -4), {"n": -3, "d": 2}, "sign on the numerator, lowest terms")
+    eq(rat_text(rat(0, -5)), "0", "zero")
+    eq(rat_text(rat_add(rat(1, 6), rat(1, 3))), "1/2", "add")
+    eq(rat_text(rat_sub(rat(1, 6), rat(1, 2))), "-1/3", "sub")
+    eq(rat_text(rat_mul(rat(-2, 3), rat(9, 4))), "-3/2", "mul")
+    eq(rat_text(rat_div(rat(7, 9), rat(-7, 18))), "-2", "div")
+    eq(rat_text(rat_parse("-1/30")["value"]), "-1/30", "parse fraction")
+    eq(rat_text(rat_parse(" 12")["value"]), "12", "parse integer with space")
+    eq(rat_parse("1/0")["ok"], false, "parse zero denominator")
+    eq(rat_parse("x")["ok"], false, "parse junk")
+
+    // the mill
+    let r = go("N V1 = 7\nN V2 = 2\n+ V1 V2 -> V3\n- V1 V2 -> V4\nx V1 V2 -> V5 V6\n/ V1 V2 -> V7\nP V7", {})
+    eq(r["ok"], true, "mill ok")
+    eq([col(r, "V3"), col(r, "V4"), col(r, "V5"), col(r, "V6"), col(r, "V7")], ["9", "5", "14", "14", "7/2"], "four operations, two result columns")
+    eq(r["ops"], 4, "four mill operations")
+    eq(rat_text(r["printed"][0]["value"]), "7/2", "print card")
+    eq(col(go("* V1 V2 -> V3\n÷ V3 V1 -> V4", {"V1": "3", "V2": "5"}), "V4"), "5", "other signs")
+    eq(col(go("+ V9 V8 -> V7", {}), "V7"), "0", "unwritten columns read 0")
+    let input = store_of({"V1": "1"})
+    run(parse_deck("+ V1 V1 -> V1"), input)
+    eq(rat_text(input["V1"]), "1", "run does not change the caller's store")
+
+    // the run-up lever and the reader: a backward loop, 5! = 120
+    let fact = "N V1 = 1\nN V2 = 5\nN V3 = 1\n@top\nx V3 V2 -> V3\n- V2 V1 -> V2\n- V1 V2 ->   # lever if V2 > 1\n?B @top\nP V3"
+    let f = go(fact, {})
+    eq(rat_text(f["printed"][0]["value"]), "120", "5! by a conditional backward step")
+    eq(f["ops"], 12, "four passes of three operations")
+    // forward steps, conditional and not, by label and by count
+    let fw = go("N V1 = 1\n- V0 V1 ->\n?F @skip\nN V5 = 99\n@skip\n+ V1 V1 ->\n?F 1\nN V6 = 7\nF 1\nN V7 = 8\nH\nN V8 = 9", {})
+    eq(__has_col(fw, "V5"), false, "?F taken when the lever is set")
+    eq(col(fw, "V6"), "7", "?F not taken when the lever is clear")
+    eq(__has_col(fw, "V7"), false, "F always steps")
+    eq(__has_col(fw, "V8"), false, "H halts")
+
+    // the engine stops rather than guess
+    let dz = go("N V1 = 1\n/ V1 V2 -> V3", {})
+    eq(dz["ok"], false, "division by zero stops")
+    eq(dz["error"], "division by zero: V2 is 0", "division by zero error")
+    eq(dz["line"], 2, "on the card's line")
+    let forever = run_with(parse_deck("@a\nB @a"), {}, {"max_cards": 50})
+    eq(forever["ok"], false, "a deck that never ends is stopped")
+    eq(forever["cards_read"], 50, "after max_cards")
+    eq(run(parse_deck("B 3"), {})["error"], "stepped off the deck", "step off the deck")
+
+    // a bad deck is refused, with its line
+    eq(parse_deck("+ V1 V2 V3")["error"], "operation: + V<a> V<b> -> [V<c> ...]", "missing arrow")
+    eq(parse_deck("\n\n% V1 V2 -> V3")["line"], 3, "unknown card line")
+    eq(parse_deck("N V1 = 1/0")["ok"], false, "bad number card")
+    eq(parse_deck("+ X1 V2 -> V3")["ok"], false, "bad column")
+    eq(parse_deck("?F @nowhere")["error"], "no label @nowhere", "missing label")
+    eq(parse_deck("@a\n@a")["ok"], false, "label twice")
+    eq(parse_deck("@a\nF @a")["error"], "F to @a goes backward", "F must go forward")
+
+    // Note G: Ada's B1, B3, B5, B7 exactly
+    let g = bernoulli(4, false, false)
+    eq(g["ok"], true, "Note G ok")
+    eq(texts(g["bs"]), ["1/6", "-1/30", "1/42", "-1/30"], "Ada's B1, B3, B5, B7")
+    let ops = []
+    for x in g["runs"] {
+        ops.push(x["ops"])
+    }
+    eq(ops, [10, 16, 29, 42], "operations per run (the loop runs n-2 times)")
+    let t = modern_table(g["bs"])
+    eq(len(t), 8, "B1..B8")
+    for row in t {
+        eq(rat_text(row["value"]), known(row["k"]), "B" + conv.to_str(row["k"]) + " today")
+    }
+    eq(texts(bernoulli(2, false, false)["bs"]), ["1/6", "-1/30"], "a shorter run")
+    eq(len(modern_table(bernoulli(2, false, false)["bs"])), 4, "B1..B4 for n = 2")
+    eq(bernoulli(5, false, false)["ok"], false, "n = 5 needs a fifth B column")
+
+    // the trace follows Ada's numbering in the deck's notes
+    let tr = bernoulli(4, false, true)["runs"][3]["trace"]
+    eq(len(tr), 42, "one trace line per operation")
+    eq(tr[3], "4: V4 / V5 = 7 / 9 = 7/9 -> V11    # 4  (2n-1)/(2n+1)", "operation 4, corrected")
+
+    // as published, operation 4 is upside down and the numbers are wrong
+    let p = bernoulli(4, true, false)
+    eq(p["ok"], true, "published deck runs")
+    eq(rat_text(p["bs"][0]), "3/2", "published n = 1 gives 3/2, not 1/6")
+    eq(p["bs"][0] != g["bs"][0], true, "published differs")
+    eq(str.contains(deck(true), "/ V5 V4 -> V11"), true, "published deck has V5 / V4")
+    eq(str.contains(deck(false), "/ V4 V5 -> V11"), true, "corrected deck has V4 / V5")
+
+    print("analytical_engine: all tests passed")
+}
+
+fn __has_col(r, k) {
+    for key in collections.keys(r["store"]) {
+        if key == k {
+            return true
+        }
+    }
+    return false
+}

@@ -17,7 +17,7 @@ history/<name>/        computing-history capsules kept here (see below)
 ## history/
 
 One exception to "it does not host them": `history/` holds small capsules about the history of
-computing (the first is Babbage's Difference Engine), each with its own `capsule.toml`, tests and
+computing (Babbage's Difference Engine, and his Analytical Engine running Ada Lovelace's Note G), each with its own `capsule.toml`, tests and
 `run-tests.sh`, checked by the `history` workflow. They have no `packages/` entry yet: the
 validator reads a capsule from the root of its repo.
 

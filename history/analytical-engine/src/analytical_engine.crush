@@ -1,0 +1,426 @@
+// analytical_engine.crush -- a small Analytical Engine in pure Crush (zero capabilities).
+//
+// Babbage's design has a store (numbered columns V0, V1, ...), a mill that does
+// one of + - * / on two numbers, and a card reader. Operation cards tell the
+// mill what to do; variable cards tell it which columns to read and where to
+// put the result. The reader can also be told to step forward or back over a
+// number of cards, either always or only when the mill's run-up lever is set.
+// That conditional backward step is what makes the engine loop.
+//
+// The real engine held 50-digit integers. This one holds exact rationals
+// (numerator/denominator, kept in lowest terms), so a program such as Ada
+// Lovelace's Note G prints its Bernoulli numbers as fractions, not as
+// truncated decimals. That is the one liberty taken with the machine.
+//
+//   parse_deck(text)               {ok, cards, labels} or {ok: false, error, line}
+//   run(deck, store)               run a parsed deck on a store with the default options
+//   run_with(deck, store, opts)    opts: max_cards (default 10000), trace (default false)
+//   rat(n, d), rat_add/sub/mul/div, rat_text, rat_parse (-> {ok, value}), store_of
+//
+// The deck is plain text, one card (or one operation with its variable cards) a line:
+//
+//   # a comment; blank lines are ignored
+//   N V3 = 4            number card: put 4 in V3 (an integer or a fraction like -1/30)
+//   x V2 V3 -> V4 V5    operation: V4 = V5 = V2 * V3 (+ - x / ; * and the signs
+//                       for times and divide also accepted)
+//   - V0 V10 ->         an operation with no result column: only sets the lever
+//   ?B @loop            step back to the label if the run-up lever is set
+//   ?F @end             step forward to the label if the lever is set
+//   B @loop / F @end    step back / forward always
+//   ?B 13 / F 2         or a plain count of cards to step over
+//   P V24               print a column
+//   H                   halt
+//   @loop               a label; not a card, it names the next card
+//
+// The run-up lever is set by an operation whose result is negative and
+// cleared by one whose result is not. A division by zero stops the engine.
+// A column never written reads as 0.
+
+// ---------------------------------------------------------------------------
+// exact rationals
+
+fn __abs(n) {
+    if n < 0 {
+        return 0 - n
+    }
+    return n
+}
+
+fn __gcd(a, b) {
+    a = __abs(a)
+    b = __abs(b)
+    while b != 0 {
+        let t = a % b
+        a = b
+        b = t
+    }
+    return a
+}
+
+// {n, d} in lowest terms, d > 0.
+pub fn rat(n, d) {
+    if d == 0 {
+        throw "rat: zero denominator"
+    }
+    if d < 0 {
+        n = 0 - n
+        d = 0 - d
+    }
+    let g = __gcd(n, d)
+    if g > 1 {
+        n = n / g
+        d = d / g
+    }
+    return {"n": n, "d": d}
+}
+
+pub fn rat_add(a, b) {
+    return rat(a["n"] * b["d"] + b["n"] * a["d"], a["d"] * b["d"])
+}
+
+pub fn rat_sub(a, b) {
+    return rat(a["n"] * b["d"] - b["n"] * a["d"], a["d"] * b["d"])
+}
+
+pub fn rat_mul(a, b) {
+    return rat(a["n"] * b["n"], a["d"] * b["d"])
+}
+
+pub fn rat_div(a, b) {
+    return rat(a["n"] * b["d"], a["d"] * b["n"])
+}
+
+pub fn rat_text(a) {
+    if a["d"] == 1 {
+        return conv.to_str(a["n"])
+    }
+    return conv.to_str(a["n"]) + "/" + conv.to_str(a["d"])
+}
+
+// "4", "-1/30" -> {ok: true, value: rational} or {ok: false}.
+pub fn rat_parse(s) {
+    let i = str.index_of(s, "/")
+    if i < 0 {
+        let n = conv.to_int(s)
+        if n == null {
+            return {"ok": false}
+        }
+        return {"ok": true, "value": rat(n, 1)}
+    }
+    let n = conv.to_int(str.substring(s, 0, i))
+    let d = conv.to_int(str.substring(s, i + 1, str.len(s)))
+    if n == null || d == null || d == 0 {
+        return {"ok": false}
+    }
+    return {"ok": true, "value": rat(n, d)}
+}
+
+// ---------------------------------------------------------------------------
+// the deck
+
+// collections.includes answers 1 or 0, so compare keys directly to get a bool.
+fn __has(m, k) {
+    for key in collections.keys(m) {
+        if key == k {
+            return true
+        }
+    }
+    return false
+}
+
+fn __opt(m, k, dflt) {
+    if __has(m, k) {
+        return m[k]
+    }
+    return dflt
+}
+
+fn __fail(msg, line) {
+    return {"ok": false, "error": msg, "line": line}
+}
+
+// "V12" -> 12, or -1.
+fn __col(tok) {
+    if !str.starts_with(tok, "V") || str.len(tok) < 2 {
+        return -1
+    }
+    let n = conv.to_int(str.substring(tok, 1, str.len(tok)))
+    if n == null || n < 0 || n > 999 {
+        return -1
+    }
+    return n
+}
+
+fn __words(s) {
+    let out = []
+    for w in str.split(s, " ") {
+        let t = str.trim(w)
+        if t != "" {
+            out.push(t)
+        }
+    }
+    return out
+}
+
+fn __op_name(tok) {
+    if tok == "+" {
+        return "add"
+    }
+    if tok == "-" {
+        return "sub"
+    }
+    if tok == "x" || tok == "*" || tok == "×" {
+        return "mul"
+    }
+    if tok == "/" || tok == "÷" {
+        return "div"
+    }
+    return ""
+}
+
+// A jump card's target: a count, or a label resolved after the whole deck is read.
+fn __jump(kind, cond, arg, line) {
+    if str.starts_with(arg, "@") {
+        return {"kind": kind, "cond": cond, "label": arg, "line": line}
+    }
+    let n = conv.to_int(arg)
+    if n == null || n < 0 {
+        return {"kind": "bad"}
+    }
+    return {"kind": kind, "cond": cond, "count": n, "line": line}
+}
+
+pub fn parse_deck(text) {
+    let cards = []
+    let labels = {}
+    let lineno = 0
+    for raw in str.split(text, "\n") {
+        lineno = lineno + 1
+        let s = raw
+        let note = ""
+        let h = str.index_of(s, "#")
+        if h >= 0 {
+            note = str.trim(str.substring(s, h + 1, str.len(s)))
+            s = str.substring(s, 0, h)
+        }
+        let w = __words(s)
+        if len(w) == 0 {
+            continue
+        }
+        let head = w[0]
+        if str.starts_with(head, "@") {
+            if len(w) != 1 || str.len(head) < 2 {
+                return __fail("a label stands alone on its line", lineno)
+            }
+            if __has(labels, head) {
+                return __fail("label " + head + " defined twice", lineno)
+            }
+            labels[head] = len(cards)
+            continue
+        }
+        if head == "N" {
+            if len(w) != 4 || w[2] != "=" || __col(w[1]) < 0 {
+                return __fail("number card: N V<n> = <value>", lineno)
+            }
+            let v = rat_parse(w[3])
+            if !v["ok"] {
+                return __fail("number card: bad value " + w[3], lineno)
+            }
+            cards.push({"kind": "number", "col": __col(w[1]), "value": v["value"], "line": lineno})
+            continue
+        }
+        if head == "P" {
+            if len(w) != 2 || __col(w[1]) < 0 {
+                return __fail("print card: P V<n>", lineno)
+            }
+            cards.push({"kind": "print", "col": __col(w[1]), "line": lineno})
+            continue
+        }
+        if head == "H" {
+            if len(w) != 1 {
+                return __fail("halt card takes nothing", lineno)
+            }
+            cards.push({"kind": "halt", "line": lineno})
+            continue
+        }
+        if head == "F" || head == "B" || head == "?F" || head == "?B" {
+            if len(w) != 2 {
+                return __fail("step card: " + head + " <count or @label>", lineno)
+            }
+            let kind = "forward"
+            if head == "B" || head == "?B" {
+                kind = "back"
+            }
+            let j = __jump(kind, str.starts_with(head, "?"), w[1], lineno)
+            if j["kind"] == "bad" {
+                return __fail("step card: bad target " + w[1], lineno)
+            }
+            cards.push(j)
+            continue
+        }
+        let op = __op_name(head)
+        if op == "" {
+            return __fail("unknown card " + head, lineno)
+        }
+        if len(w) < 4 || w[3] != "->" {
+            return __fail("operation: " + head + " V<a> V<b> -> [V<c> ...]", lineno)
+        }
+        let a = __col(w[1])
+        let b = __col(w[2])
+        if a < 0 || b < 0 {
+            return __fail("operation: bad column", lineno)
+        }
+        let dests = []
+        let k = 4
+        while k < len(w) {
+            let c = __col(w[k])
+            if c < 0 {
+                return __fail("operation: bad result column " + w[k], lineno)
+            }
+            dests.push(c)
+            k = k + 1
+        }
+        cards.push({"kind": "op", "op": op, "sym": head, "a": a, "b": b, "dests": dests, "note": note, "line": lineno})
+    }
+    // resolve labels into counts, the way the count was punched on the real card
+    let i = 0
+    while i < len(cards) {
+        let c = cards[i]
+        if (c["kind"] == "forward" || c["kind"] == "back") && __has(c, "label") {
+            if !__has(labels, c["label"]) {
+                return __fail("no label " + c["label"], c["line"])
+            }
+            let target = labels[c["label"]]
+            if c["kind"] == "forward" {
+                if target <= i {
+                    return __fail("F to " + c["label"] + " goes backward", c["line"])
+                }
+                c["count"] = target - i - 1
+            } else {
+                if target > i {
+                    return __fail("B to " + c["label"] + " goes forward", c["line"])
+                }
+                c["count"] = i - target
+            }
+            cards[i] = c
+        }
+        i = i + 1
+    }
+    return {"ok": true, "cards": cards, "labels": labels}
+}
+
+// ---------------------------------------------------------------------------
+// the engine
+
+fn __read(store, col) {
+    let k = "V" + conv.to_str(col)
+    if __has(store, k) {
+        return store[k]
+    }
+    return rat(0, 1)
+}
+
+fn __mill(op, a, b) {
+    if op == "add" {
+        return rat_add(a, b)
+    }
+    if op == "sub" {
+        return rat_sub(a, b)
+    }
+    if op == "mul" {
+        return rat_mul(a, b)
+    }
+    return rat_div(a, b)
+}
+
+pub fn run(deck, store) {
+    return run_with(deck, store, {})
+}
+
+// store: {"V1": rat, ...}; it is copied, not changed.
+// {ok, store, printed: [{col, value}], cards_read, ops, trace: [lines]}
+// or {ok: false, error, line, store, printed, ...}
+pub fn run_with(deck, store, opts) {
+    let max_cards = __opt(opts, "max_cards", 10000)
+    let tracing = __opt(opts, "trace", false)
+    let st = {}
+    for k in collections.keys(store) {
+        st[k] = store[k]
+    }
+    let cards = deck["cards"]
+    let printed = []
+    let trace = []
+    let lever = false
+    let pc = 0
+    let read = 0
+    let ops = 0
+    while pc < len(cards) {
+        if read >= max_cards {
+            return {"ok": false, "error": "stopped after " + conv.to_str(max_cards) + " cards", "line": cards[pc]["line"], "store": st, "printed": printed, "cards_read": read, "ops": ops, "trace": trace}
+        }
+        let c = cards[pc]
+        read = read + 1
+        let next = pc + 1
+        let kind = c["kind"]
+        if kind == "number" {
+            st["V" + conv.to_str(c["col"])] = c["value"]
+        } else if kind == "op" {
+            let a = __read(st, c["a"])
+            let b = __read(st, c["b"])
+            if c["op"] == "div" && b["n"] == 0 {
+                return {"ok": false, "error": "division by zero: V" + conv.to_str(c["b"]) + " is 0", "line": c["line"], "store": st, "printed": printed, "cards_read": read, "ops": ops, "trace": trace}
+            }
+            let r = __mill(c["op"], a, b)
+            ops = ops + 1
+            lever = r["n"] < 0
+            for d in c["dests"] {
+                st["V" + conv.to_str(d)] = r
+            }
+            if tracing {
+                let to = []
+                for d in c["dests"] {
+                    to.push("V" + conv.to_str(d))
+                }
+                let lv = ""
+                if lever {
+                    lv = "  (lever set)"
+                }
+                let nt = ""
+                if c["note"] != "" {
+                    nt = "    # " + c["note"]
+                }
+                trace.push(conv.to_str(ops) + ": V" + conv.to_str(c["a"]) + " " + c["sym"] + " V" + conv.to_str(c["b"]) + " = " + rat_text(a) + " " + c["sym"] + " " + rat_text(b) + " = " + rat_text(r) + " -> " + str.join(to, " ") + lv + nt)
+            }
+        } else if kind == "print" {
+            printed.push({"col": c["col"], "value": __read(st, c["col"])})
+        } else if kind == "halt" {
+            break
+        } else {
+            if !c["cond"] || lever {
+                if kind == "forward" {
+                    next = pc + 1 + c["count"]
+                } else {
+                    next = pc - c["count"]
+                }
+                if next < 0 || next > len(cards) {
+                    return {"ok": false, "error": "stepped off the deck", "line": c["line"], "store": st, "printed": printed, "cards_read": read, "ops": ops, "trace": trace}
+                }
+            }
+        }
+        pc = next
+    }
+    return {"ok": true, "store": st, "printed": printed, "cards_read": read, "ops": ops, "trace": trace}
+}
+
+// A store from {"V1": "1", "V3": "4"} text values (a convenience for callers and tests).
+pub fn store_of(m) {
+    let st = {}
+    for k in collections.keys(m) {
+        let v = rat_parse(m[k])
+        if !v["ok"] {
+            throw "store_of: bad value for " + k
+        }
+        st[k] = v["value"]
+    }
+    return st
+}
