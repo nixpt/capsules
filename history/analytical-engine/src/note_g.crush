@@ -20,16 +20,17 @@
 //    Cards cannot count, so this deck always reads V22 and, at the end of each
 //    pass, moves V23 down into V22 (one extra card). Two extra test cards skip
 //    the B1 and loop sections when n is too small for them, and the backward
-//    step at the end repeats the loop while V10 > 0. The operations are hers;
-//    the bookkeeping cards (marked "+") are ours.
+//    step at the end repeats the loop while V10 > 0. The operations are hers
+//    except 4 and 24 (items 1 and 3); the bookkeeping cards (marked "+") are ours.
 //
-// 3. Operation 24. Her equation gives B(2n-1) = -(A0 + A1 B1 + ...), and V13
-//    holds the sum in brackets, so operation 24 here subtracts V13 from V24
-//    (which starts at 0). That puts the sign on the result.
+// 3. Operation 24. The published table adds V13 to V24. Ada leaves signs out
+//    of the table and says the engine would bring them out correctly. Her
+//    equation gives B(2n-1) = -(A0 + A1 B1 + ...), so this deck subtracts V13
+//    from V24 (which starts at 0).
 //
-// 4. Operation 25 adds 1 to V3 and Ada then clears V6 to V13 for the next n.
-//    Here each run starts from a fresh store instead (see `bernoulli`), so the
-//    clearing cards are left out.
+// 4. Operation 25 adds 1 to V3. There Ada also resets V6 and V7, and
+//    operation 24 has emptied V13, ready for the next n. Here each run starts
+//    from a fresh store instead (see `bernoulli`), so those resets are left out.
 import analytical_engine { parse_deck, run_with, rat, rat_text }
 
 pub fn deck(as_published) {
@@ -70,7 +71,7 @@ x V22 V11 -> V12      # 21  B3 A3 (V22 holds the next B on each pass)
 - V0 V10 ->           #  +  lever set if terms remain
 ?B @loop              #  +  repeat 13 to 23
 @result
-- V24 V13 -> V24      # 24  B(2n-1) = -(A0 + B1 A1 + B3 A3 + ...)
+- V24 V13 -> V24      # 24  B(2n-1) = -(A0 + B1 A1 + B3 A3 + ...); the 1843 table writes +
 + V1 V3 -> V3         # 25  n+1
 P V24
 "

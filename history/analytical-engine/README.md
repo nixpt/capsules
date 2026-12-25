@@ -62,20 +62,21 @@ Ada's program finds B(2n-1), in her numbering, from
 
 using the B's found before it. `bernoulli` runs the deck for n = 1, 2, 3, 4 and carries each result into the
 next run's B columns (V21, V22, V23), as the engine's attendant would. That gives Ada's B1, B3, B5, B7:
-today's B2, B4, B6, B8. The deck keeps her 25 operations in her order and with her columns. The comments
+today's B2, B4, B6, B8. The deck keeps her 25 operations in her order and with her columns, changing operations 4 and 24. The comments
 in `src/note_g.crush` give every difference. In short:
 
 1. **Operation 4.** The table printed in 1843 divides V5 by V4, which gives (2n+1)/(2n-1). Her own formula
    needs (2n-1)/(2n+1). This is the well-known error in the published Note G. The deck divides V4 by V5.
-   `--as-published` runs the 1843 version, which gives 3/2, -13/6, 211/30 and -25621/630 instead, and exits 1.
+   `--as-published` restores only operation 4 to its 1843 form (operation 24 still subtracts), which gives 3/2, -13/6, 211/30 and -25621/630 instead, and exits 1.
 2. **The loop.** Ada writes that operations 13 to 23 repeat, with the variable card of operation 21 naming
    the next B on each pass. The engine's cards cannot index, so the deck always reads V22 and moves V23 into
    V22 at the end of each pass. Two test cards skip the B1 term and the loop when n is too small for them.
    These bookkeeping cards are marked `+` in the deck.
-3. **Operation 24** subtracts the sum in V13 from V24, which starts at 0, so the result carries the sign her
-   equation gives it.
-4. **Operation 25** adds 1 to n. Each run here then starts from a fresh store, so the deck leaves out
-   Ada's clearing of V6 to V13.
+3. **Operation 24.** The 1843 table adds V13 to V24. Ada says the table ignores the signs of the B's and
+   that the engine would bring them out correctly. This deck subtracts V13 from V24, which starts at 0, so
+   the result carries the sign her equation gives it.
+4. **Operation 25** adds 1 to n. Each run here starts from a fresh store, so the deck leaves out Ada's
+   resetting of V6 and V7 at operation 25 (and of V13 at operation 24).
 
 **What is computed and what is stated.** The engine computes B2, B4, B6 and B8. Note G does not compute
 B1 = -1/2 (it appears as the -1/2 in A0) or the odd B3, B5, B7, which are 0. The table prints those four
