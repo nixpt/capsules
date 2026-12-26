@@ -1,0 +1,51 @@
+// trajectory.crush -- the wiring for a small trajectory table on the ENIAC model.
+//
+// A shell leaves the ground at vx, vy and falls under gravity, with no air
+// drag. Firing tables had to allow for air drag, and ENIAC could look up the
+// drag function in its function tables; this wiring leaves drag out. Time goes in steps of 0.1 s, and
+// every quantity is scaled so that each step is additions only, the work
+// accumulators did:
+//   velocities in units of 0.01 ft/s, positions in units of 0.001 ft, so
+//   x += vx and y += vy advance one step of 0.1 s, and
+//   vy -= g with g = 322 is 32.2 ft/s^2 for 0.1 s.
+// The table prints every second (every ten steps) and the first step at
+// which the shell is below the ground.
+import eniac { parse_wiring }
+
+pub fn wiring(vx, vy) {
+    return "# trajectory: accumulators (velocities in 0.01 ft/s, positions in 0.001 ft, t in 0.1 s)
+acc g = 322
+acc one = 1
+acc ten = 10
+acc vx = " + conv.to_str(vx) + "
+acc vy = " + conv.to_str(vy) + "
+acc x = 0
+acc y = 0
+acc t = 0
+acc k = -10                 # counts the steps to the next printed row
+
+# the first row, then the step loop
+p0: print t x y, next p1
+# one step: x += vx, y += vy, t += 1, k += 1, all in the same addition time on four trays
+p1: vx A -> d1, x <- d1, vy A -> d2, y <- d2, one A -> d3, t <- d3, one A -> d4, k <- d4, next p2
+# vy -= g: g sends its complement (S), vy receives it
+p2: g S -> d1, vy <- d1, next p3
+# below the ground? the sign of y picks the next program line
+p3: sign y P p4 M p9
+# ten steps since the last row? (k has counted up from -10 to 0)
+p4: sign k P p5 M p1
+p5: print t x y, next p6
+p6: ten S -> d1, k <- d1, next p1
+p9: print t x y, halt
+start p0
+"
+}
+
+// The same step done by ordinary arithmetic, for the check: y after n steps.
+pub fn y_after(vy, n) {
+    return n * vy - 322 * n * (n - 1) / 2
+}
+
+pub fn parsed(vx, vy) {
+    return parse_wiring(wiring(vx, vy))
+}

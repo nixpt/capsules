@@ -1,0 +1,75 @@
+// animate.crush -- the trajectory run with ENIAC's accumulators shown as they count.
+//
+//   crush-run run --time --max-steps unlimited -L src src/animate.crush [--every N] [--delay MS]
+//
+// Redraws the ten decades of every accumulator after each addition time
+// (or every Nth, default 4), pausing MS milliseconds (default 40) between
+// frames, then prints the final table row. A negative number shows as ENIAC
+// held it: sign M and the ten's complement. This file needs one grant,
+// --time, for time.sleep; main.crush prints the same table with none.
+import eniac { run_with }
+import trajectory { parsed }
+
+fn esc() {
+    return conv.chr(27)
+}
+
+fn int_arg(name, s, lo, hi) {
+    let v = conv.to_int(s)
+    if v == null || v < lo || v > hi {
+        print("error: " + name + " is " + conv.to_str(lo) + " to " + conv.to_str(hi))
+        sys.exit(2)
+    }
+    return v
+}
+
+fn decades(w) {
+    // "+0000070711" -> "P |0|0|0|0|0|7|0|7|1|1|"
+    let sign = "P"
+    if str.char_at(w, 0) == "-" {
+        sign = "M"
+    }
+    let s = sign + " |"
+    let i = 1
+    while i < str.len(w) {
+        s = s + str.char_at(w, i) + "|"
+        i = i + 1
+    }
+    return s
+}
+
+fn main() {
+    let args = sys.args()
+    let every = 4
+    let delay = 40
+    let i = 0
+    while i < len(args) {
+        if args[i] == "--every" && i + 1 < len(args) {
+            every = int_arg("--every", args[i + 1], 1, 1000)
+        } else if args[i] == "--delay" && i + 1 < len(args) {
+            delay = int_arg("--delay", args[i + 1], 0, 2000)
+        } else {
+            print("usage: animate.crush [--every N] [--delay MS]")
+            sys.exit(2)
+        }
+        i = i + 2
+    }
+    let w = parsed(70711, 70711)
+    let r = run_with(w, {"frames": true})
+    let n = 0
+    for f in r["frames"] {
+        n = n + 1
+        if n % every == 0 || n == len(r["frames"]) {
+            let out = esc() + "[H" + esc() + "[2J"
+            out = out + "ENIAC accumulators, for Jean Jennings Bartik\n"
+            out = out + "addition time " + conv.to_str(f["add_times"]) + "  (" + conv.to_str(f["add_times"] * 200) + " us)  program line " + f["line"] + "\n\n"
+            for row in f["rows"] {
+                out = out + str.pad_right(row["name"], 5, " ") + decades(row["wheels"]) + "\n"
+            }
+            print(out)
+            time.sleep(delay)
+        }
+    }
+    let last = r["printed"][len(r["printed"]) - 1]
+    print("below the ground at t = " + conv.to_str(last[0]) + " tenths of a second; " + conv.to_str(r["add_times"]) + " addition times")
+}
