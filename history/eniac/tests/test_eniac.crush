@@ -1,0 +1,111 @@
+// test_eniac.crush -- unit tests for src/eniac.crush, src/trajectory.crush and main's fixed()
+// run: crush-run run -L src --max-steps unlimited tests/test_eniac.crush < /dev/null
+import eniac { acc_of, acc_value, wheels, transmit, receive, parse_wiring, run, run_with, value_of }
+import trajectory { wiring, parsed, y_after }
+
+fn eq(actual, expected, msg) {
+    if actual != expected {
+        throw "FAIL: " + msg + " -- expected " + json.stringify(expected) + ", got " + json.stringify(actual)
+    }
+}
+
+fn add(a, b, which) {
+    return acc_value(receive(acc_of(a), transmit(acc_of(b), which))["acc"])
+}
+
+fn go(text) {
+    let w = parse_wiring(text)
+    if !w["ok"] {
+        throw "FAIL: wiring did not parse: " + w["error"] + " (line " + conv.to_str(w["line"]) + ")"
+    }
+    return run(w)
+}
+
+fn main() {
+    // ten decades and a sign; negatives as ten's complement with sign M
+    eq(acc_value(acc_of(1234567890)), 1234567890, "round trip")
+    eq(acc_value(acc_of(-42)), -42, "negative round trip")
+    eq(wheels(acc_of(70711)), "+0000070711", "wheels")
+    eq(wheels(acc_of(-1)), "-9999999999", "-1 is M and all nines")
+    eq(wheels(acc_of(0)), "+0000000000", "zero")
+
+    // A sends the number, S its complement plus the units pulse
+    eq(transmit(acc_of(305), "A"), {"digits": [5, 0, 3, 0, 0, 0, 0, 0, 0, 0], "sign": 0, "one_p": 0}, "A pulses")
+    eq(transmit(acc_of(305), "S"), {"digits": [4, 9, 6, 9, 9, 9, 9, 9, 9, 9], "sign": 1, "one_p": 1}, "S pulses")
+
+    // receiving adds; receiving S subtracts
+    eq(add(5, 3, "A"), 8, "5 + 3")
+    eq(add(5, 3, "S"), 2, "5 - 3")
+    eq(add(3, 5, "S"), -2, "3 - 5 goes negative")
+    eq(add(-7, 10, "A"), 3, "-7 + 10 comes back positive")
+    eq(add(-7, -8, "A"), -15, "two negatives")
+    eq(add(123456789, 987654321, "A"), 1111111110, "big sum")
+    let ripple = receive(acc_of(9999), transmit(acc_of(1), "A"))
+    eq(acc_value(ripple["acc"]), 10000, "a carry ripples through the nines")
+    eq(ripple["carries"], 4, "four carries")
+    eq(ripple["pulses"], 1, "one pulse")
+    let over = receive(acc_of(9999999999), transmit(acc_of(1), "A"))
+    eq(wheels(over["acc"]), "-0000000000", "overflow out of the top decade steps the sign")
+
+    // wiring: several trays work in the same addition time
+    let r = go("acc a = 5\nacc b = 7\nacc c = 0\nacc d = 0\np1: a A -> d1, c <- d1, b A -> d2, d <- d2, next p2\np2: halt\nstart p1")
+    eq([value_of(r, "c"), value_of(r, "d")], [5, 7], "two trays, one addition time")
+    eq(r["add_times"], 2, "the transfer and the halt")
+    // two senders on one tray add
+    eq(value_of(go("acc a = 5\nacc b = 7\nacc c = 1\np1: a A -> d1, b A -> d1, c <- d1, halt\nstart p1"), "c"), 13, "senders on a tray add")
+    // one sender, two receivers
+    let two = go("acc a = 4\nacc b = 1\nacc c = 2\np1: a S -> d1, b <- d1, c <- d1, halt\nstart p1")
+    eq([value_of(two, "b"), value_of(two, "c")], [-3, -2], "one tray, two receivers")
+    // repeat: 7 x 6 by six additions
+    let m = go("acc a = 7\nacc p = 0\np1: a A -> d1, p <- d1, repeat 6, next p2\np2: halt\nstart p1")
+    eq(value_of(m, "p"), 42, "repeat 6")
+    eq(m["add_times"], 7, "six additions and the halt")
+    // the sign test is the branch: count down 3 and print each value
+    let loop = go("acc n = 3\nacc one = 1\np1: print n, next p2\np2: one S -> d1, n <- d1, next p3\np3: sign n P p1 M p4\np4: halt\nstart p1")
+    eq(loop["printed"], [[3], [2], [1], [0]], "loop by sign test")
+    eq(value_of(loop, "n"), -1, "ends negative")
+
+    // a bad wiring is refused, with its line
+    eq(parse_wiring("acc a = 1\np1: b A -> d1, a <- d1, halt\nstart p1")["error"], "no accumulator b", "unknown accumulator")
+    eq(parse_wiring("acc a = 1\np1: a <- d1, halt\nstart p1")["error"], "nothing sends on tray d1", "unfed tray")
+    eq(parse_wiring("acc a = 1\np1: a A -> d1, repeat 10\nstart p1")["error"], "repeat is 1 to 9", "repeat range")
+    eq(parse_wiring("acc a = 1\np1: halt")["error"], "no start line", "no start")
+    eq(parse_wiring("acc a = 1\np1: next p7\nstart p1")["error"], "nothing wired to program line p7", "dangling line")
+    eq(parse_wiring("acc a = 1\nacc a = 2")["line"], 2, "accumulator twice")
+    eq(parse_wiring("acc a = 10000000000")["ok"], false, "eleven digits")
+    let many = ""
+    let i = 0
+    while i < 21 {
+        many = many + "acc a" + conv.to_str(i) + " = 0\n"
+        i = i + 1
+    }
+    eq(parse_wiring(many)["error"], "ENIAC had twenty accumulators", "twenty accumulators")
+    eq(parse_wiring("acc a = 1\np1: a A d1\nstart p1")["ok"], false, "unreadable part")
+
+    // a wiring that never halts is stopped
+    let spin = run_with(parse_wiring("acc a = 1\np1: next p1\nstart p1"), {"max_add_times": 30})
+    eq(spin["ok"], false, "endless loop stopped")
+    eq(spin["add_times"], 30, "after max_add_times")
+
+    // the trajectory: every row against ordinary arithmetic
+    let t = run(parsed(70711, 70711))
+    eq(t["ok"], true, "trajectory runs")
+    eq(len(t["printed"]), 46, "46 rows: each second to 44 s, and 44.1 s")
+    for row in t["printed"] {
+        eq(row[1], row[0] * 70711, "range at step " + conv.to_str(row[0]))
+        eq(row[2], y_after(70711, row[0]), "height at step " + conv.to_str(row[0]))
+    }
+    let last = t["printed"][45]
+    eq(last[0], 441, "lands in step 441")
+    eq(last[2] < 0, true, "last row below the ground")
+    eq(t["printed"][44][2] >= 0, true, "row before it above")
+    eq(t["add_times"], 1853, "addition times")
+    eq(len(run_with(parsed(70711, 70711), {"frames": true})["frames"]), 1853, "one frame per addition time")
+    // straight up and down
+    let up = run(parsed(0, 3220))
+    // y(n) = 161 n (21 - n): back at exactly 0 (sign P) at n = 21, below at 22
+    eq(up["printed"][len(up["printed"]) - 1][0], 22, "vy = 32.2 ft/s: below the ground at step 22")
+    eq(str.contains(wiring(1, 2), "acc vy = 2"), true, "wiring takes the speeds")
+
+    print("eniac: all tests passed")
+}

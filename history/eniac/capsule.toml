@@ -1,0 +1,14 @@
+[capsule]
+name        = "eniac"
+version     = "0.1.0"
+description = "A few ENIAC accumulators, their digit trays and program lines at the pulse level, in pure Crush, wired to print a small trajectory table; for Jean Jennings Bartik."
+entry       = "src/main.crush"
+language    = "crush"
+category    = "utilities"
+license     = "MIT OR Apache-2.0"
+platforms   = ["linux", "macos"]
+
+[capabilities]
+required = []
+# only src/animate.crush, which redraws the number wheels with pauses between frames
+optional = ["time.sleep"]

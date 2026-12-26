@@ -1,0 +1,474 @@
+// eniac.crush -- a few ENIAC accumulators and their wiring, in pure Crush (zero capabilities).
+//
+// ENIAC had no stored program. It was set up with cables and switches: digit
+// trays carried numbers between units as trains of pulses, and program lines
+// (eleven to a program tray) carried a single program pulse from one program
+// control to the next. This file models that at the level of the pulse:
+//
+// - An accumulator holds ten decimal digits and a sign (P or M). Each digit
+//   is a decade counter, a ring of ten stages that steps once per pulse (the
+//   code adds a train of pulses in one step; the count comes out the same). A
+//   negative number is held as its ten's complement with sign M, as on the
+//   machine.
+// - In one addition time a transmitting accumulator sends each digit d as d
+//   pulses on its digit tray: output A sends the number, output S sends its
+//   complement (9 - d on each digit, the sign flipped, and one extra pulse in
+//   the lowest significant place; all ten digits are significant here, so that
+//   is the units place), so that receiving S subtracts. On the machine the
+//   sign line carried nine pulses for M; here it counts as one step of the
+//   two-state PM counter.
+// - A receiving decade that steps from 9 to 0 sets its carry; carries are added
+//   at the end of the addition time. A carry out of the top digit flips the sign.
+// - A program control waits for a pulse on its program line, does its
+//   transmits and receives (repeated 1 to 9 times, like the repeat switches),
+//   then sends a pulse on its output line. Controls on the same line work in
+//   the same addition time.
+// - A sign test routes the next program pulse by an accumulator's sign. On
+//   the machine a branch fed the sign lead of an accumulator output, through
+//   an adapter, to a program control's input, or used the master programmer;
+//   this model folds that into one statement.
+//
+//   parse_wiring(text)            {ok, accs, order, controls, start} or {ok: false, error, line}
+//   run(w)                        run with the default options
+//   run_with(w, opts)             opts: max_add_times (default 100000), frames (default false)
+//   acc_value(acc)                an accumulator's value as a signed integer
+//   acc_of(v)                     an accumulator holding v
+//   transmit(acc, which)          the pulses sent in one addition time: {digits, sign, one_p}
+//   receive(acc, pulses)          an accumulator after receiving one addition time of pulses
+//   wheels(acc)                   "+0000012345" (sign and the ten decades)
+//
+// The wiring is plain text, one statement a line, `#` comments:
+//
+//   acc vy = 20000                 an accumulator, its starting value (at most 20)
+//   p1: g S -> d1, vy <- d1, next p2
+//                                  program control on line p1: g sends S on tray
+//                                  d1, vy receives d1; then pulse line p2
+//   p2: vy A -> d2, y <- d2, repeat 3, next p3
+//   p3: print t x y, next p4       the printer: punch these accumulators
+//   p4: sign y P p1 M p5           sign test: y's sign picks the next line
+//   p5: halt
+//   start p1                       the initiating pulse
+//
+// One addition time is 200 microseconds (ENIAC did 5000 additions a second).
+
+fn __pow10(n) {
+    let v = 1
+    let i = 0
+    while i < n {
+        v = v * 10
+        i = i + 1
+    }
+    return v
+}
+
+fn __has(m, k) {
+    for key in collections.keys(m) {
+        if key == k {
+            return true
+        }
+    }
+    return false
+}
+
+fn __opt(m, k, dflt) {
+    if __has(m, k) {
+        return m[k]
+    }
+    return dflt
+}
+
+// ---------------------------------------------------------------------------
+// accumulators
+
+pub fn digits() {
+    return 10
+}
+
+// {d: [units, tens, ...], m: 0 for P or 1 for M}
+pub fn acc_of(v) {
+    let span = __pow10(digits())
+    if v >= span || v <= 0 - span {
+        throw "acc_of: " + conv.to_str(v) + " does not fit in ten digits"
+    }
+    let m = 0
+    let n = v
+    if v < 0 {
+        m = 1
+        n = span + v
+    }
+    let d = []
+    let i = 0
+    while i < digits() {
+        d.push(n % 10)
+        n = n / 10
+        i = i + 1
+    }
+    return {"d": d, "m": m}
+}
+
+pub fn acc_value(acc) {
+    let n = 0
+    let i = digits() - 1
+    while i >= 0 {
+        n = n * 10 + acc["d"][i]
+        i = i - 1
+    }
+    if acc["m"] == 1 {
+        return n - __pow10(digits())
+    }
+    return n
+}
+
+pub fn wheels(acc) {
+    let s = "+"
+    if acc["m"] == 1 {
+        s = "-"
+    }
+    let i = digits() - 1
+    while i >= 0 {
+        s = s + conv.to_str(acc["d"][i])
+        i = i - 1
+    }
+    return s
+}
+
+// What goes on the digit tray in one addition time.
+// which = "A": the digits as they stand; "S": the nines' complement, the
+// sign flipped, and the extra units pulse that makes it the ten's complement.
+pub fn transmit(acc, which) {
+    if which == "A" {
+        let d = []
+        for x in acc["d"] {
+            d.push(x)
+        }
+        return {"digits": d, "sign": acc["m"], "one_p": 0}
+    }
+    let d = []
+    for x in acc["d"] {
+        d.push(9 - x)
+    }
+    return {"digits": d, "sign": 1 - acc["m"], "one_p": 1}
+}
+
+// Pulses on one tray from several transmitters add up decade by decade.
+fn __merge(a, b) {
+    let d = []
+    let i = 0
+    while i < digits() {
+        d.push(a["digits"][i] + b["digits"][i])
+        i = i + 1
+    }
+    return {"digits": d, "sign": a["sign"] + b["sign"], "one_p": a["one_p"] + b["one_p"]}
+}
+
+// One addition time of pulses into an accumulator: each decade steps once per
+// pulse and sets its carry when it passes from 9 to 0; then the carries are
+// added (a carry can ripple through decades standing at 9). A carry out of the
+// top decade, and each sign pulse, steps the PM counter.
+// Returns {acc, pulses (the count of steps), carries}.
+pub fn receive(acc, pulses) {
+    let d = []
+    for x in acc["d"] {
+        d.push(x)
+    }
+    let m = acc["m"]
+    let carry = []
+    let steps = 0
+    let i = 0
+    while i < digits() {
+        carry.push(0)
+        let n = pulses["digits"][i]
+        if i == 0 {
+            n = n + pulses["one_p"]
+        }
+        // n pulses step the ring n places; each pass from 9 to 0 sets a carry
+        let total = d[i] + n
+        d[i] = total % 10
+        carry[i] = total / 10
+        steps = steps + n
+        i = i + 1
+    }
+    m = (m + pulses["sign"]) % 2
+    // carry-over time
+    let carries = 0
+    i = 0
+    let pending = 0
+    while i < digits() {
+        let total = d[i] + pending
+        carries = carries + pending
+        pending = carry[i] + total / 10
+        d[i] = total % 10
+        i = i + 1
+    }
+    m = (m + pending) % 2
+    return {"acc": {"d": d, "m": m}, "pulses": steps, "carries": carries}
+}
+
+// ---------------------------------------------------------------------------
+// the wiring
+
+fn __fail(msg, line) {
+    return {"ok": false, "error": msg, "line": line}
+}
+
+fn __words(s) {
+    let out = []
+    for w in str.split(s, " ") {
+        let t = str.trim(w)
+        if t != "" {
+            out.push(t)
+        }
+    }
+    return out
+}
+
+fn __name_ok(s) {
+    if str.len(s) == 0 || str.len(s) > 16 {
+        return false
+    }
+    let i = 0
+    while i < str.len(s) {
+        let c = str.char_at(s, i)
+        let ok = (c >= "a" && c <= "z") || (c >= "0" && c <= "9") || c == "_"
+        if !ok {
+            return false
+        }
+        i = i + 1
+    }
+    return str.char_at(s, 0) >= "a" && str.char_at(s, 0) <= "z"
+}
+
+pub fn parse_wiring(text) {
+    let accs = {}
+    let order = []
+    let controls = {}
+    let start = ""
+    let lineno = 0
+    let pending_refs = []
+    for raw in str.split(text, "\n") {
+        lineno = lineno + 1
+        let s = raw
+        let h = str.index_of(s, "#")
+        if h >= 0 {
+            s = str.substring(s, 0, h)
+        }
+        s = str.trim(s)
+        if s == "" {
+            continue
+        }
+        let w = __words(s)
+        if w[0] == "acc" {
+            if len(w) != 4 || w[2] != "=" || !__name_ok(w[1]) {
+                return __fail("acc <name> = <value>", lineno)
+            }
+            if __has(accs, w[1]) {
+                return __fail("accumulator " + w[1] + " defined twice", lineno)
+            }
+            if len(order) == 20 {
+                return __fail("ENIAC had twenty accumulators", lineno)
+            }
+            let v = conv.to_int(w[3])
+            if v == null || v >= __pow10(digits()) || v <= 0 - __pow10(digits()) {
+                return __fail("accumulator value must be an integer of at most ten digits", lineno)
+            }
+            accs[w[1]] = acc_of(v)
+            order.push(w[1])
+            continue
+        }
+        if w[0] == "start" {
+            if len(w) != 2 || start != "" {
+                return __fail("one start <line>", lineno)
+            }
+            start = w[1]
+            continue
+        }
+        // a program control: "<line>: part, part, ..."
+        let colon = str.index_of(s, ":")
+        if colon < 1 {
+            return __fail("unknown statement " + w[0], lineno)
+        }
+        let line = str.trim(str.substring(s, 0, colon))
+        if !__name_ok(line) {
+            return __fail("bad program line name " + line, lineno)
+        }
+        if __has(controls, line) {
+            return __fail("program line " + line + " wired twice", lineno)
+        }
+        let c = {"sends": [], "takes": [], "repeat": 1, "next": "", "print": [], "sign": {}, "halt": false, "line": lineno}
+        for part in str.split(str.substring(s, colon + 1, str.len(s)), ",") {
+            let p = __words(part)
+            if len(p) == 0 {
+                return __fail("empty part", lineno)
+            }
+            if len(p) == 4 && p[2] == "->" && (p[1] == "A" || p[1] == "S") {
+                c["sends"].push({"acc": p[0], "out": p[1], "tray": p[3]})
+                pending_refs.push({"acc": p[0], "line": lineno})
+            } else if len(p) == 3 && p[1] == "<-" {
+                c["takes"].push({"acc": p[0], "tray": p[2]})
+                pending_refs.push({"acc": p[0], "line": lineno})
+            } else if len(p) == 2 && p[0] == "repeat" {
+                let r = conv.to_int(p[1])
+                if r == null || r < 1 || r > 9 {
+                    return __fail("repeat is 1 to 9", lineno)
+                }
+                c["repeat"] = r
+            } else if len(p) == 2 && p[0] == "next" {
+                c["next"] = p[1]
+            } else if p[0] == "print" && len(p) >= 2 {
+                let k = 1
+                while k < len(p) {
+                    c["print"].push(p[k])
+                    pending_refs.push({"acc": p[k], "line": lineno})
+                    k = k + 1
+                }
+            } else if len(p) == 6 && p[0] == "sign" && p[2] == "P" && p[4] == "M" {
+                c["sign"] = {"acc": p[1], "P": p[3], "M": p[5]}
+                pending_refs.push({"acc": p[1], "line": lineno})
+            } else if len(p) == 1 && p[0] == "halt" {
+                c["halt"] = true
+            } else {
+                return __fail("cannot read '" + str.trim(part) + "'", lineno)
+            }
+        }
+        // a tray carries pulses from its senders to its receivers in the same addition time
+        for t in c["takes"] {
+            let fed = false
+            for snd in c["sends"] {
+                if snd["tray"] == t["tray"] {
+                    fed = true
+                }
+            }
+            if !fed {
+                return __fail("nothing sends on tray " + t["tray"], lineno)
+            }
+        }
+        controls[line] = c
+    }
+    for r in pending_refs {
+        if !__has(accs, r["acc"]) {
+            return __fail("no accumulator " + r["acc"], r["line"])
+        }
+    }
+    if start == "" {
+        return __fail("no start line", lineno)
+    }
+    let targets = [start]
+    for name in collections.keys(controls) {
+        let c = controls[name]
+        if c["next"] != "" {
+            targets.push(c["next"])
+        }
+        if __has(c["sign"], "acc") {
+            targets.push(c["sign"]["P"])
+            targets.push(c["sign"]["M"])
+        }
+    }
+    for t in targets {
+        if !__has(controls, t) {
+            return __fail("nothing wired to program line " + t, 0)
+        }
+    }
+    return {"ok": true, "accs": accs, "order": order, "controls": controls, "start": start}
+}
+
+// ---------------------------------------------------------------------------
+// running
+
+pub fn run(w) {
+    return run_with(w, {})
+}
+
+fn __values(accs, names) {
+    let out = []
+    for n in names {
+        out.push(acc_value(accs[n]))
+    }
+    return out
+}
+
+fn __frame(accs, order, line, add_times) {
+    let rows = []
+    for n in order {
+        rows.push({"name": n, "wheels": wheels(accs[n])})
+    }
+    return {"line": line, "add_times": add_times, "rows": rows}
+}
+
+// {ok, accs, printed: [[values]], add_times, pulses, carries, frames}
+// or {ok: false, error, ...}. One addition time per repeat of a control that
+// moves numbers; a print or sign test takes one addition time too.
+pub fn run_with(w, opts) {
+    let max_times = __opt(opts, "max_add_times", 100000)
+    let want_frames = __opt(opts, "frames", false)
+    let accs = {}
+    for k in collections.keys(w["accs"]) {
+        accs[k] = w["accs"][k]
+    }
+    let printed = []
+    let frames = []
+    let times = 0
+    let pulses = 0
+    let carries = 0
+    let line = w["start"]
+    while true {
+        let c = w["controls"][line]
+        let r = 0
+        while r < c["repeat"] {
+            if times >= max_times {
+                return {"ok": false, "error": "stopped after " + conv.to_str(max_times) + " addition times", "accs": accs, "printed": printed, "add_times": times, "pulses": pulses, "carries": carries, "frames": frames}
+            }
+            // every transmitter reads its accumulator as it stood at the start of the addition time
+            let trays = {}
+            for snd in c["sends"] {
+                let p = transmit(accs[snd["acc"]], snd["out"])
+                if __has(trays, snd["tray"]) {
+                    trays[snd["tray"]] = __merge(trays[snd["tray"]], p)
+                } else {
+                    trays[snd["tray"]] = p
+                }
+            }
+            let incoming = {}
+            for t in c["takes"] {
+                let p = trays[t["tray"]]
+                if __has(incoming, t["acc"]) {
+                    incoming[t["acc"]] = __merge(incoming[t["acc"]], p)
+                } else {
+                    incoming[t["acc"]] = p
+                }
+            }
+            for name in collections.keys(incoming) {
+                let got = receive(accs[name], incoming[name])
+                accs[name] = got["acc"]
+                pulses = pulses + got["pulses"]
+                carries = carries + got["carries"]
+            }
+            times = times + 1
+            if want_frames {
+                frames.push(__frame(accs, w["order"], line, times))
+            }
+            r = r + 1
+        }
+        if len(c["print"]) > 0 {
+            printed.push(__values(accs, c["print"]))
+        }
+        if c["halt"] {
+            break
+        }
+        if __has(c["sign"], "acc") {
+            if accs[c["sign"]["acc"]]["m"] == 0 {
+                line = c["sign"]["P"]
+            } else {
+                line = c["sign"]["M"]
+            }
+        } else if c["next"] != "" {
+            line = c["next"]
+        } else {
+            break
+        }
+    }
+    return {"ok": true, "accs": accs, "printed": printed, "add_times": times, "pulses": pulses, "carries": carries, "frames": frames}
+}
+
+pub fn value_of(result, name) {
+    return acc_value(result["accs"][name])
+}

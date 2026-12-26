@@ -1,0 +1,102 @@
+// main.crush -- a trajectory table on the ENIAC model, for Jean Jennings Bartik.
+//
+//   crush-run run --max-steps unlimited -L src src/main.crush [--vx FT_S] [--vy FT_S] [--wiring]
+//
+// Wires a few accumulators (see trajectory.crush), sends the initiating pulse,
+// and prints the table the printer punched: time, range and height, every
+// second until the shell is below the ground. Then it checks every row's
+// height against ordinary arithmetic and says how long ENIAC would have taken
+// (one addition time = 200 microseconds). Exit status 1 if a row disagrees.
+// --wiring prints the wiring and stops. Uses no capabilities beyond the
+// ambient io.print, sys.args, sys.exit. For the number wheels moving, see
+// animate.crush (it needs --time).
+import eniac { run, value_of }
+import trajectory { wiring, parsed, y_after }
+
+// n in units of 10^-places, as a decimal: fixed(12345, 3) -> "12.345".
+pub fn fixed(n, places) {
+    let neg = n < 0
+    let a = n
+    if neg {
+        a = 0 - n
+    }
+    let s = conv.to_str(a)
+    while str.len(s) <= places {
+        s = "0" + s
+    }
+    let cut = str.len(s) - places
+    let out = str.substring(s, 0, cut)
+    if places > 0 {
+        out = out + "." + str.substring(s, cut, str.len(s))
+    }
+    if neg {
+        out = "-" + out
+    }
+    return out
+}
+
+fn speed_arg(name, s) {
+    let v = conv.to_int(s)
+    if v == null || v < 0 || v > 9999 {
+        print("error: " + name + " needs whole feet per second, 0 to 9999")
+        sys.exit(2)
+    }
+    return v * 100
+}
+
+fn main() {
+    let args = sys.args()
+    let vx = 70711
+    let vy = 70711
+    let i = 0
+    while i < len(args) {
+        let a = args[i]
+        if a == "--wiring" {
+            print(wiring(vx, vy))
+            return
+        } else if (a == "--vx" || a == "--vy") && i + 1 < len(args) {
+            if a == "--vx" {
+                vx = speed_arg(a, args[i + 1])
+            } else {
+                vy = speed_arg(a, args[i + 1])
+            }
+            i = i + 1
+        } else {
+            print("usage: main.crush [--vx FT_S] [--vy FT_S] [--wiring]")
+            sys.exit(2)
+        }
+        i = i + 1
+    }
+
+    print("ENIAC, for Jean Jennings Bartik (1924-2011), one of its six first programmers")
+    print("trajectory, no air drag: vx = " + fixed(vx, 2) + " ft/s, vy = " + fixed(vy, 2) + " ft/s, steps of 0.1 s")
+    print("")
+    let w = parsed(vx, vy)
+    if !w["ok"] {
+        print("wiring error: " + w["error"])
+        sys.exit(1)
+    }
+    let r = run(w)
+    if !r["ok"] {
+        print("stopped: " + r["error"])
+        sys.exit(1)
+    }
+    print(str.pad_left("t (s)", 8, " ") + str.pad_left("range (ft)", 14, " ") + str.pad_left("height (ft)", 14, " "))
+    let bad = 0
+    for row in r["printed"] {
+        let mark = ""
+        if row[2] != y_after(vy, row[0]) || row[1] != row[0] * vx {
+            mark = "  disagrees"
+            bad = bad + 1
+        }
+        print(str.pad_left(fixed(row[0], 1), 8, " ") + str.pad_left(fixed(row[1], 3), 14, " ") + str.pad_left(fixed(row[2], 3), 14, " ") + mark)
+    }
+    print("")
+    let us = r["add_times"] * 200
+    print(conv.to_str(r["add_times"]) + " addition times = " + fixed(us / 1000, 3) + " s of ENIAC time; " + conv.to_str(r["pulses"]) + " digit pulses, " + conv.to_str(r["carries"]) + " carries")
+    if bad > 0 {
+        print(conv.to_str(bad) + " rows disagree with ordinary arithmetic")
+        sys.exit(1)
+    }
+    print("checked " + conv.to_str(len(r["printed"])) + " rows against ordinary arithmetic: all agree")
+}
