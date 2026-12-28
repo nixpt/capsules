@@ -22,8 +22,10 @@ echo "$out" | grep -qE "^  B8 = -1/30 +engine" || { echo "FAIL: CLI B8"; exit 1;
 echo "OK: CLI default run (B1..B8 agree)"
 
 set +e
-"$CRUSH_RUN" run -L "$ROOT/src" "$ROOT/src/main.crush" -- --as-published > /dev/null < /dev/null
+pub_out=$("$CRUSH_RUN" run -L "$ROOT/src" "$ROOT/src/main.crush" -- --as-published < /dev/null)
 st=$?
 set -e
 [ "$st" = 1 ] || { echo "FAIL: --as-published should exit 1, got $st"; exit 1; }
 echo "OK: CLI --as-published exits 1 (the 1843 operation 4 gives wrong numbers)"
+echo "$pub_out" | grep -qE "^  B8 = -25621/630 +engine" || { echo "FAIL: --as-published B8 value runs into the source column"; echo "$pub_out" | grep B8; exit 1; }
+echo "OK: CLI --as-published keeps a gap after a long value"

@@ -1,7 +1,8 @@
 # difference-engine
 
-Charles Babbage's Difference Engine, in pure Crush. It needs no grants: it uses only the ambient
-`io.print`, `sys.args` and `sys.exit`.
+Charles Babbage's Difference Engine, in pure Crush. It needs no grants: `crush-run caps`
+lists only ambient builtins (printing, arguments, exit and string/list helpers), nothing that needs a
+`--` flag.
 
 A polynomial of degree *d* has a constant *d*-th difference. Set the engine's columns to p(x0) and
 its first *d* differences, and every turn of the handle adds each column into the one to its left:

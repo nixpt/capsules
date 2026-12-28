@@ -41,7 +41,8 @@ than crush-run's default budget. On a desktop it finishes in well under a second
 
 - **Accumulators** hold ten decimal digits and a sign, P or M. ENIAC had twenty, and so does this model.
   Each digit is a decade ring counter. A negative number is held as its ten's complement with sign M, as
-  on the machine, so -3 shows as `M 9999999997`.
+  on the machine, so -3 is held as M 9999999997
+  (`wheels` prints it as `-9999999997`; the animation shows `M |9|9|9|9|9|9|9|9|9|7|`).
 - **Digit trays** carry numbers as trains of pulses: digit *d* is *d* pulses, all in one **addition time**
   of 200 microseconds (5000 additions a second). Output **A** sends the number. Output **S** sends the
   nines' complement of each digit, the opposite sign, and one extra pulse in the lowest significant place,
