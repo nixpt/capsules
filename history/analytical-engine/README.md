@@ -1,8 +1,8 @@
 # analytical-engine
 
 A small Analytical Engine in pure Crush, and a card deck for Ada Lovelace's program in Note G (1843),
-which computes Bernoulli numbers. It needs no grants: it uses only the ambient `io.print`, `sys.args`
-and `sys.exit`.
+which computes Bernoulli numbers. It needs no grants: `crush-run caps` lists only ambient builtins (printing, arguments, exit and
+string/list helpers), nothing that needs a `--` flag.
 
 ```
 $ crush-run run -L src src/main.crush

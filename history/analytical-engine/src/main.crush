@@ -80,14 +80,23 @@ fn main() {
     print("")
     print("today's numbering:")
     let bad = 0
-    for row in modern_table(r["bs"]) {
+    let table = modern_table(r["bs"])
+    // Value column: at least 8 wide, and always one space wider than the
+    // longest value, so a long fraction (as published, B8 = -25621/630)
+    // never runs into the source column.
+    let width = 8
+    for row in table {
+        let n = str.len(rat_text(row["value"])) + 1
+        if n > width { width = n }
+    }
+    for row in table {
         let want = rat_parse(known(row["k"]))["value"]
         let mark = "ok"
         if row["value"] != want {
             mark = "WRONG, known " + rat_text(want)
             bad = bad + 1
         }
-        print("  B" + conv.to_str(row["k"]) + " = " + str.pad_right(rat_text(row["value"]), 8, " ") + str.pad_right(row["source"], 40, " ") + mark)
+        print("  B" + conv.to_str(row["k"]) + " = " + str.pad_right(rat_text(row["value"]), width, " ") + str.pad_right(row["source"], 40, " ") + mark)
     }
     print("")
     if bad > 0 {

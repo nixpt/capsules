@@ -5,12 +5,14 @@
 // x0+2h, ... by addition alone: each crank adds every difference column into
 // the column to its left. That is all Babbage's engine did, and all this one does.
 //
+//   degree(coeffs)                       the polynomial's degree (trailing zero coefficients ignored)
 //   poly_eval(coeffs, x)                 p(x) by Horner's rule (the check, not the engine)
 //   seed(coeffs, x0, step)               [p(x0), D1, D2, ..., Dd]: the columns set by hand
 //   crank(cols)                          the columns after one turn of the handle
 //   tabulate(coeffs, x0, step, rows)     run with the default options
 //   tabulate_with(coeffs, x0, step, rows, opts)
 //   check(table, coeffs)                 compare each row with poly_eval
+//   poly_text(coeffs)                    the polynomial as text, e.g. "x^2 + x + 41"
 //   format_table(table)                  the printed table, one line per row
 //
 // coeffs are integers, lowest power first: x^2 + x + 41 is [41, 1, 1].
