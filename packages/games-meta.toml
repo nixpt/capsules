@@ -1,0 +1,14 @@
+name = "games-meta"
+repo = "https://github.com/pranix/games-meta-crush"
+description = "Deterministic game-logic helpers for Crush programs: seeded LCG RNG with explicit state, spawn patterns, fixed-point math, value-noise fbm heightfields, and CD-LOD tile selection. Pure integer arithmetic, zero capabilities."
+license = "MIT OR Apache-2.0"
+category = "utilities"
+submitted_by = "pranix"
+
+[[versions]]
+version = "0.1.0"
+tag = "v0.1.0"
+rev = "7558b922f3d0b35c8a11610662afdef11e27428b"
+min_crush = "0.13.0"
+capabilities = []
+yanked = false
